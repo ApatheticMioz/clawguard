@@ -116,6 +116,17 @@ assert.strictEqual(sarif.version, '2.1.0');
 assert.strictEqual(sarif.runs[0].results.length, result.findings.length);
 assert.ok(sarif.runs[0].tool.driver.rules.length >= 17);
 
+// findings schema contract: every finding must satisfy docs/findings.schema.json required keys
+const schema = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'docs', 'findings.schema.json'), 'utf8'));
+for (const f of result.findings) {
+  for (const req of schema.properties.findings.items.required) {
+    assert.ok(req in f, `finding missing required field ${req}`);
+  }
+  assert.ok(schema.properties.findings.items.properties.severity.enum.includes(f.severity), `bad severity ${f.severity}`);
+  assert.ok(new RegExp(schema.properties.findings.items.properties.rule.pattern).test(f.rule), `bad rule id ${f.rule}`);
+}
+assert.strictEqual(JSON.parse(renderJson(result)).schemaVersion, 1, 'schemaVersion contract');
+
 // suppressions: rule-level and location-scoped
 const { parseSuppressions, applySuppressions } = require('../src/suppress');
 const supEntries = parseSuppressions(['CG007', '# comment line', 'CG011:skills/evil-skill/**'].join('\n'));

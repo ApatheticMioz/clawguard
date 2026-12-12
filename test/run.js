@@ -97,6 +97,9 @@ assert.ok(sarif.runs[0].tool.driver.rules.length >= 17);
 // suppressions: rule-level and location-scoped
 const { parseSuppressions, applySuppressions } = require('../src/suppress');
 const supEntries = parseSuppressions(['CG007', '# comment line', 'CG011:skills/evil-skill/**'].join('\n'));
+const pathOnly = parseSuppressions('skills/deploy/**')[0];
+assert.strictEqual(pathOnly.rule, null, 'path-only entry is not a rule name');
+assert.ok(pathOnly.re.test('a/skills/deploy/x.sh') && !pathOnly.re.test('a/other/x.sh'), 'path-only glob matches locations');
 const supRes = applySuppressions(result.findings, supEntries);
 assert.ok(supRes.kept.every((f) => f.rule !== 'CG007'), 'rule-level suppression removes CG007');
 assert.ok(supRes.suppressed.some((f) => f.rule === 'CG007'), 'suppressed list records CG007');

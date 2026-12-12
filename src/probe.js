@@ -47,7 +47,7 @@ function collectServers(roots) {
 function hashTools(tools) {
   const canon = (tools || [])
     .map((t) => ({ name: t.name, description: t.description || '', schema: t.inputSchema || null }))
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
   return crypto.createHash('sha256').update(JSON.stringify(canon)).digest('hex');
 }
 
@@ -108,7 +108,7 @@ function probe(options) {
       const was = old[name];
       if (!was) findings.push(mk(`server "${name}" probed for the first time`, 'info'));
       else if (cur.unreachable && was.unreachable) { /* stays unreachable */ }
-      else if (cur.unreachable && was.hash) findings.push(mk(`server "${name}" became unreachable: ${cur.unreachable}`, 'med'));
+      else if (cur.unreachable && was.hash) findings.push(mk(`server "${name}" became unreachable: ${cur.unreachable}`, 'info'));
       else if (!cur.unreachable && was.unreachable) findings.push(mk(`server "${name}" became reachable; hash baseline set`, 'info'));
       else if (cur.hash && was.hash && cur.hash !== was.hash) {
         const added = (cur.tools || []).filter((t) => !(was.tools || []).includes(t));

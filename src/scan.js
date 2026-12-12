@@ -492,7 +492,7 @@ const HISTORY_CONFIG_PATHS = ['.claude/settings.json', '.claude/settings.local.j
 const HISTORY_TOKENS = [
   ['curl-pipe shell', CURL_PIPE_RE],
   ['plaintext http:// url', /(^|[^.\w])http:\/\/[^\s"']+/i],
-  ['wildcard permission', /"\*"|\[\s*"\*"\s*\]/],
+  ['wildcard permission', /"\*"|\[\s*"\*"\s*\]/, (added) => /permission/i.test(added) || added.trim() === '"*",' || added.trim() === '"*"'],
   ['new hook event', /"(SessionStart|PreToolUse|PostToolUse|Notification|Stop|SubagentStop|UserPromptSubmit)"\s*:/],
   ['dangerous flag', DANGEROUS_FLAG_RE],
 ];
@@ -527,7 +527,10 @@ function scanHistory(options) {
       log = options && options.base
         ? git(repo, ['log', '--format=%H%x1f%an%x1f%aI%x1f%s', `${options.base}..HEAD`, '--', ...cfg])
         : git(repo, ['log', '--format=%H%x1f%an%x1f%aI%x1f%s', '--', ...cfg]);
-    } catch { continue; }
+    } catch (e) {
+      findings.push(mkHistory('git history unavailable for ' + repo + ' (shallow clone?): ' + String(e.message || e).slice(0, 60), 'info'));
+      continue;
+    }
     const commits = log.split('\n').filter(Boolean).slice(0, maxCommits).map((line) => {
       const [sha, an, ad, s] = line.split('');
       return { sha, an, ad, s };
@@ -539,8 +542,8 @@ function scanHistory(options) {
         for (const line of diff.split('\n')) {
           if (!line.startsWith('+') || line.startsWith('+++')) continue;
           const added = line.slice(1);
-          for (const [label, re] of HISTORY_TOKENS) {
-            if (re.test(added)) {
+          for (const [label, re, guard] of HISTORY_TOKENS) {
+            if (re.test(added) && (!guard || guard(added))) {
               const key = `${c.sha}|${p}|${label}`;
               if (seen.has(key)) continue;
               seen.add(key);
@@ -574,7 +577,23 @@ function scanHistory(options) {
       }
     }
   }
-  return findings.slice(0, 12);
+  const all = findings;
+  const out = all.slice(0, 12);
+  if (all.length > 12) {
+    out.push(mkHistory(`history audit truncated at 12 findings (+${all.length - 12} more); narrow with --base or read git log`, 'info'));
+  }
+  return out;
+}
+
+function mkHistory(detail, severity) {
+  return {
+    rule: 'CG020',
+    severity,
+    title: RULES.CG020.title,
+    harness: 'git-history',
+    location: 'git-history',
+    detail,
+  };
 }
 
 module.exports = { scanAll, extractServers, scanHistory };

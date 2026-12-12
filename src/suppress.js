@@ -11,12 +11,19 @@ function parseSuppressions(text) {
   for (const raw of String(text).split(/\r?\n/)) {
     const line = raw.trim();
     if (!line || line.startsWith('#')) continue;
-    const [rule, glob] = line.split(':');
-    entries.push({
-      rule: (rule || '').trim() || null,
-      glob: glob ? glob.trim() : null,
-      re: glob ? globToRe(glob.trim()) : null,
-    });
+    let rule = null;
+    let glob = null;
+    if (line.includes(':')) {
+      const [r, g] = line.split(':');
+      rule = (r || '').trim() || null;
+      glob = g ? g.trim() : null;
+    } else if (/^CG\d+$/i.test(line)) {
+      rule = line;
+    } else {
+      // path-only entry: the whole line is a location glob
+      glob = line;
+    }
+    entries.push({ rule, glob, re: glob ? globToRe(glob) : null });
   }
   return entries;
 }

@@ -170,12 +170,12 @@ Overlap in this space is real; stating it plainly is cheaper than being caught b
 
 | Tool | What it does well | Where ClawGuard differs |
 | --- | --- | --- |
-| `snyk/agent-scan` (ex-Invariant `mcp-scan`) | probes live MCP servers, analyzes tool descriptions with guardrails | static on-disk audit; no API keys or network; CI exit codes |
+| `snyk/agent-scan` (ex-Invariant `mcp-scan`) | probes live MCP servers, analyzes tool descriptions with guardrails | static on-disk audit of what configs *say*; `--probe` hashes tool definitions to catch silent redefinition (change, not meaning); no API keys by default; CI exit codes |
 | `geiger` | machine-wide inventory, exposure labels, credential shapes, drift alarm (`--diff` + `--strict`) | content rules on skill *text* (curl-pipe-bash, base64 payloads, hidden comments, unpinned packages), SARIF output, `--fail-on` thresholds, MCP-server form |
 | `agent-audit` | forensic audit, 296 bundled rules, optional LLM cross-verification | zero dependencies, deterministic, no LLM required to run |
 | NVIDIA `SkillSpector` / Cisco `skill-scanner` | pre-install scanning of a single skill | post-install, whole-machine audit including harness configs and MCP definitions |
 
-The defensible slice is the combination: a zero-dependency, offline, content-level
+The defensible slice is the combination: a zero-dependency, local-first, content-level
 audit that gates CI (`--strict` / `--fail-on` / SARIF) and can be called by the agent
 itself over MCP. If you need live-server probing or fleet inventory first, run
 `agent-scan` or `geiger` alongside this; they complement rather than compete.
@@ -198,10 +198,11 @@ Paid audits exist too: open an issue titled "Audit request", get a scanner run p
 ## Roadmap
 
 - [ ] npm publish as `@apatheticmioz/clawguard` (plain `clawguard` on npm is an unrelated guardrails library)
-- [ ] baseline/snapshot mode: `clawguard --save` then `--diff` to review config drift
+- [x] baseline/snapshot mode: `clawguard --save` then `--diff` (exit 3 on new findings)
 - [ ] skill registry cross-check (flag skills whose names typosquat popular ClawHub skills)
-- [ ] GitHub Action for PR-time scanning of `.mcp.json` / skills changes
-- [ ] more harnesses (Zed, Windsurf, Continue, custom config paths via `--config clawguard.json`)
+- [x] GitHub Action for PR-time scanning of `.mcp.json` / skills changes
+- [x] more harnesses (Windsurf, Continue, Zed; custom paths via `--path`)
+- [ ] live-probe depth: signed tool manifests, not just hashes
 
 ## License
 

@@ -157,7 +157,7 @@ function main() {
       process.stderr.write(`clawguard: cannot read baseline "${opts.diff}": ${e.message}\n`);
       process.exit(2);
     }
-    const key = (f) => [f.rule, f.harness, f.location, f.detail].join('|');
+    const key = (f) => [f.rule, f.harness, f.location].join('|');
     const cur = new Set(result.findings.map(key));
     const oldSet = new Set((base.findings || []).map(key));
     const added = result.findings.filter((f) => !oldSet.has(key(f)));
@@ -201,7 +201,8 @@ function main() {
     if (require('fs').existsSync(bf)) {
       try {
         const b = JSON.parse(require('fs').readFileSync(bf, 'utf8'));
-        process.stdout.write(`\nbaseline present: ${(b.findings || []).length} findings grandfathered - run --diff to gate new drift\n`);
+        const age = b.savedAt ? Math.floor((Date.now() - new Date(b.savedAt).getTime()) / 86400000) : null;
+        process.stdout.write(`\nbaseline present: ${(b.findings || []).length} findings grandfathered${age !== null && age > 30 ? ` (baseline is ${age} days old - re-save or re-review)` : ''} - run --diff to gate new drift\n`);
       } catch { /* ignore unreadable baseline */ }
     }
   }

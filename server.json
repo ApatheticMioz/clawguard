@@ -23,7 +23,7 @@
   "tools": [
     {
       "name": "scan",
-      "description": "Audit AI agent infrastructure on disk: harness configs, MCP server definitions, and SKILL.md skills. 16 rules mapped to 2026 incidents. Returns findings grouped by severity with fixes.",
+      "description": "Audit AI agent infrastructure on disk: harness configs, MCP server definitions, and SKILL.md skills. 23 rules mapped to 2026 incidents. Returns findings grouped by severity with fixes.",
       "inputSchema": {
         "type": "object",
         "properties": {

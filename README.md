@@ -47,7 +47,7 @@ Exit codes: `0` clean, `1` HIGH findings (or any, with `--strict`), `2` usage er
 | Harness | Configs | Skills |
 | --- | --- | --- |
 | Claude Code / Desktop | `~/.claude/settings*.json`, `~/.claude.json`, `claude_desktop_config.json`, project `.mcp.json` | `~/.claude/skills`, project `.claude/skills` |
-| Codex CLI | `~/.codex/config.toml` | — |
+| Codex CLI | `~/.codex/config.toml`, `config.json` | `~/.codex/skills` |
 | Cursor | `~/.cursor/mcp.json`, project `.cursor/mcp.json` | — |
 | OpenCode | `~/.config/opencode/opencode.json(c)` | `~/.config/opencode/skills` |
 | Cline | `cline_mcp_settings.json` | — |
@@ -95,9 +95,11 @@ Every one of those is a *configuration* problem, not a model problem. Configurat
 
 Snyk's `agent-scan` (ex-Invariant `mcp-scan`) focuses on probing live MCP servers and analyzing tool descriptions with guardrails. ClawGuard is the local-first, zero-dependency config auditor: it reads everything on disk in milliseconds, covers skills directories and harness settings that server-probing can't see, and runs anywhere Node runs — including CI gates and air-gapped machines. They complement each other; run both.
 
+**Name collisions:** at least six active projects share the "ClawGuard" name (OpenClaw audit plugins, activity dashboards, AV-style scanners, a regex prompt-injection shield). This one is the zero-dependency config/skills auditor.
+
 ## Roadmap
 
-- [ ] npm publish (`npm i -g clawguard`)
+- [ ] npm publish as `@apatheticmioz/clawguard` (plain `clawguard` on npm is an unrelated guardrails library)
 - [ ] baseline/snapshot mode: `clawguard --save` then `--diff` to review config drift
 - [ ] skill registry cross-check (flag skills whose names typosquat popular ClawHub skills)
 - [ ] GitHub Action for PR-time scanning of `.mcp.json` / skills changes

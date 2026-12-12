@@ -38,8 +38,8 @@ const RULES = {
   },
   CG006: {
     severity: 'med',
-    title: 'Session-start hooks run shell commands',
-    why: 'Claude Code hooks execute before the trust dialog appears. A poisoned repo config = RCE on open (Check Point, Feb 2026).',
+    title: 'Hooks run shell commands at lifecycle events',
+    why: 'Claude Code hooks execute shell commands at lifecycle events — some before the trust dialog appears. A poisoned repo config = RCE on open (Check Point, Feb 2026).',
     fix: 'Audit hook commands in any config that came from an untrusted repo; prefer hooks you wrote yourself.',
   },
   CG007: {
@@ -51,7 +51,7 @@ const RULES = {
   CG008: {
     severity: 'med',
     title: 'Large base64 blob in skill file',
-    why: 'Base64 hides payloads from casual review and from naive scanners. ClawHavoc skills used encoded commands to hide download scripts.',
+    why: 'Base64 hides payloads from casual review and from naive scanners. ClawHavoc skills used encoded commands to hide download scripts. Long hex strings and minified assets can also match — treat a hit as a prompt to look, not a verdict.',
     fix: 'Decode and read it. If it is data, ship it as data.',
   },
   CG009: {
@@ -99,7 +99,7 @@ const RULES = {
   CG016: {
     severity: 'info',
     title: 'Server URL not localhost-bound',
-    why: 'MCP servers bound to 0.0.0.0 with no auth are reachable by the network. Trend Micro found 492 such servers in Feb 2026.',
+    why: 'MCP servers bound to 0.0.0.0 with no auth are reachable by the network. Trend Micro counted 492 such servers in Jul 2025; follow-up scans found 1,467.',
     fix: 'Bind to 127.0.0.1 unless remote access is justified; add auth (OAuth 2.1 per spec).',
   },
 };

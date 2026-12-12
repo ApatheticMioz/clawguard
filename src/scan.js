@@ -2,6 +2,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { execFileSync } = require('child_process');
 const { HARNESSES, projectConfigs, projectSkillRoots, home } = require('./harnesses');
 const { RULES, SEVERITY_ORDER } = require('./rules');
 
@@ -483,4 +484,97 @@ function scanAll(options) {
   return { findings, meta };
 }
 
-module.exports = { scanAll, extractServers };
+// ---- git-history audit (CG020) -------------------------------------------
+// Competitors scan current state; the incidents that matter (DPRK settings.json
+// backdoor, reverted hooks) live in history. This replays committed config
+// changes and flags risk tokens introduced in ANY commit.
+const HISTORY_CONFIG_PATHS = ['.claude/settings.json', '.claude/settings.local.json', '.mcp.json'];
+const HISTORY_TOKENS = [
+  ['curl-pipe shell', CURL_PIPE_RE],
+  ['plaintext http:// url', /(^|[^.\w])http:\/\/[^\s"']+/i],
+  ['wildcard permission', /"\*"|\[\s*"\*"\s*\]/],
+  ['new hook event', /"(SessionStart|PreToolUse|PostToolUse|Notification|Stop|SubagentStop|UserPromptSubmit)"\s*:/],
+  ['dangerous flag', DANGEROUS_FLAG_RE],
+];
+
+function findGitRoot(dir) {
+  let cur = path.resolve(dir);
+  for (;;) {
+    if (fs.existsSync(path.join(cur, '.git'))) return cur;
+    const parent = path.dirname(cur);
+    if (parent === cur) return null;
+    cur = parent;
+  }
+}
+
+function git(repo, args) {
+  return execFileSync('git', args, { cwd: repo, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 32 * 1024 * 1024 });
+}
+
+function scanHistory(options) {
+  const findings = [];
+  const seen = new Set();
+  const roots = options && options.paths && options.paths.length ? options.paths : [process.cwd()];
+  const maxCommits = (options && options.maxCommits) || 300;
+  for (const root of roots) {
+    let repo = null;
+    try { repo = findGitRoot(root); } catch { /* ignore */ }
+    if (!repo) continue;
+    const cfg = HISTORY_CONFIG_PATHS.filter((p) => { try { return fs.existsSync(path.join(repo, p)); } catch { return false; } });
+    if (!cfg.length) continue;
+    let log = '';
+    try {
+      log = options && options.base
+        ? git(repo, ['log', '--format=%H%x1f%an%x1f%aI%x1f%s', `${options.base}..HEAD`, '--', ...cfg])
+        : git(repo, ['log', '--format=%H%x1f%an%x1f%aI%x1f%s', '--', ...cfg]);
+    } catch { continue; }
+    const commits = log.split('\n').filter(Boolean).slice(0, maxCommits).map((line) => {
+      const [sha, an, ad, s] = line.split('');
+      return { sha, an, ad, s };
+    });
+    for (const c of commits) {
+      for (const p of cfg) {
+        let diff = '';
+        try { diff = git(repo, ['show', '--format=', '--unified=0', c.sha, '--', p]); } catch { continue; }
+        for (const line of diff.split('\n')) {
+          if (!line.startsWith('+') || line.startsWith('+++')) continue;
+          const added = line.slice(1);
+          for (const [label, re] of HISTORY_TOKENS) {
+            if (re.test(added)) {
+              const key = `${c.sha}|${p}|${label}`;
+              if (seen.has(key)) continue;
+              seen.add(key);
+              findings.push({
+                rule: 'CG020',
+                severity: RULES.CG020.severity,
+                title: RULES.CG020.title,
+                harness: 'git-history',
+                location: `${p}@${c.sha.slice(0, 7)}`,
+                detail: `${c.an} (${(c.ad || '').slice(0, 10)}): added ${label}`,
+              });
+            }
+          }
+          // unpinned package specs need value inspection, not a bare regex
+          const spec = added.match(/(?:npx|uvx|bunx)\s+(?:-{1,2}\S+\s+)*(\S+)/);
+          if (spec && !/@\d/.test(spec[1]) && /^[a-z@]/i.test(spec[1]) && !/^(?:-y|--yes|\.|\/)/.test(spec[1])) {
+            const key = `${c.sha}|${p}|unpinned`;
+            if (!seen.has(key)) {
+              seen.add(key);
+              findings.push({
+                rule: 'CG020',
+                severity: RULES.CG020.severity,
+                title: RULES.CG020.title,
+                harness: 'git-history',
+                location: `${p}@${c.sha.slice(0, 7)}`,
+                detail: `${c.an} (${(c.ad || '').slice(0, 10)}): added unpinned package "${spec[1]}"`,
+              });
+            }
+          }
+        }
+      }
+    }
+  }
+  return findings.slice(0, 12);
+}
+
+module.exports = { scanAll, extractServers, scanHistory };

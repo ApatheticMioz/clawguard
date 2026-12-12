@@ -44,12 +44,14 @@ clawguard [options]
   --save          Write findings baseline to .clawguard-baseline.json
   --sarif         SARIF 2.1.0 output (GitHub code scanning upload)
   --diff <file>   Compare against a baseline; report new/resolved findings
+  --history       Audit git history of committed agent configs (CG020)
+  --base <ref>    With --history: only commits since <ref> (PR mode)
   --strict        Exit 1 on ANY finding (default: HIGH only)
   --list          Show detected harnesses and locations
   --no-color      Plain output
 ```
 
-Exit codes: `0` clean, `1` HIGH findings (or any, with `--strict`; or drift, with `--diff`), `2` usage error.
+Exit codes: `0` clean, `1` HIGH findings (or any, with `--strict`), `2` usage error, `3` new findings since a `--diff` baseline.
 
 **Drift gating:** `clawguard --save` commits a baseline; `clawguard --diff` (in CI or pre-commit) fails when a config change introduces a finding that wasn't there before — new skills, new MCP servers, new wildcard grants. Drop `clawguard --strict` into CI as a gate: every new skill or MCP server gets scanned before merge.
 
@@ -134,6 +136,7 @@ To upload findings to GitHub code scanning:
 | CG017 | MED | skill shells out to an unpinned package (npx/uvx/bunx) |
 | CG018 | MED | skill directory ships an executable (.sh/.exe/etc) |
 | CG019 | MED | remote MCP server over plaintext HTTP |
+| CG020 | MED | risk introduced in config git history (`--history`) |
 
 The [rulebook page](https://apatheticmioz.github.io/clawguard/#rules) renders this same table from the same source as the scanner.
 

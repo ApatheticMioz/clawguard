@@ -17,6 +17,8 @@ Options:
   --md <file>     Write a markdown report to <file> (also prints summary)
   --save          Write findings baseline to .clawguard-baseline.json and exit
   --diff <file>   Compare against a baseline file; report new/resolved findings
+  --history       Audit git history of committed agent configs (CG020)
+  --base <ref>    With --history: only commits since <ref> (PR mode)
   --strict        Exit 1 on ANY finding (default: exit 1 on HIGH only)
   --fail-on <lvl> Exit 1 at or above <lvl> (high|med|info|none)
   --no-color      Disable ANSI colors
@@ -26,7 +28,9 @@ Options:
 
 Exit codes:
   0  clean (or only MEDIUM/INFO findings without --strict; or no drift with --diff)
-  1  at least one HIGH finding (or any finding with --strict; or drift with --diff)
+  1  at least one HIGH finding (or any finding with --strict)
+  2  usage or unreadable-baseline error
+  3  new findings since the --diff baseline (drift gate)
   2  usage error
 
 Docs: https://apatheticmioz.github.io/clawguard/
@@ -44,6 +48,8 @@ function parseArgs(argv) {
     version: false,
     save: false,
     sarif: false,
+    history: false,
+    base: null,
     failOn: null,
     diff: null,
   };
@@ -56,6 +62,8 @@ function parseArgs(argv) {
     else if (a === '--help' || a === '-h') opts.help = true;
     else if (a === '--version' || a === '-V') opts.version = true;
     else if (a === '--save') opts.save = true;
+    else if (a === '--history') opts.history = true;
+    else if (a === '--base') opts.base = argv[++i] || null;
     else if (a === '--sarif') opts.sarif = true;
     else if (a === '--fail-on') opts.failOn = argv[++i] || 'high';
     else if (a === '--md') opts.md = argv[++i] || 'clawguard-report.md';
@@ -86,6 +94,11 @@ function main() {
   }
 
   const result = scanAll({ paths: opts.paths });
+
+  if (opts.history) {
+    const { scanHistory } = require('../src/scan');
+    result.findings = result.findings.concat(scanHistory({ paths: opts.paths, base: opts.base }));
+  }
 
   if (opts.sarif) {
     const { renderSarif } = require('../src/render');
@@ -141,7 +154,7 @@ function main() {
       for (const f of resolved) out.push(`  ${grn}GONE ${f.rule}${rst} [${f.harness}] ${f.location}`);
       process.stdout.write(out.join('\n') + '\n');
     }
-    process.exit(added.length > 0 ? 1 : 0);
+    process.exit(added.length > 0 ? 3 : 0);
   }
 
   if (opts.list) {
@@ -157,6 +170,13 @@ function main() {
       const fs = require('fs');
       fs.writeFileSync(opts.md, renderMarkdown(result), 'utf8');
       process.stdout.write(`\nMarkdown report written to ${opts.md}\n`);
+    }
+    const bf = require('path').resolve(process.cwd(), '.clawguard-baseline.json');
+    if (require('fs').existsSync(bf)) {
+      try {
+        const b = JSON.parse(require('fs').readFileSync(bf, 'utf8'));
+        process.stdout.write(`\nbaseline present: ${(b.findings || []).length} findings grandfathered - run --diff to gate new drift\n`);
+      } catch { /* ignore unreadable baseline */ }
     }
   }
 

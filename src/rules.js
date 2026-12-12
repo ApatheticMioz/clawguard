@@ -120,6 +120,12 @@ const RULES = {
     why: 'A remote server reached over http:// ships tokens and tool output in the clear; on shared or untrusted networks that is a sniffable session. TLS costs nothing here.',
     fix: 'Serve the remote over https:// (or tunnel it), and re-check consent fingerprints on every launch.',
   },
+  CG020: {
+    severity: 'med',
+    title: 'Risk introduced in config git history',
+    why: 'GTIG documented a DPRK cluster that shipped a backdoor by editing .claude/settings.json in git history while the checked-out file stayed clean. Hooks and MCP servers execute from whatever is checked out, but a bisect, revert, or fresh clone of an old commit resurrects the risk; the current file alone cannot show it.',
+    fix: 'Run `clawguard --history` on repos you trust (or --history --base <ref> in pull requests); review added lines and their authors, not just final state.',
+  },
 };
 
 const SEVERITY_ORDER = { high: 0, med: 1, info: 2 };

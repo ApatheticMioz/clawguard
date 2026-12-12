@@ -9,6 +9,8 @@
 
 **You gave your AI a shell. Check what it can reach.**
 
+Current release: **v0.5.0** — 23 detection rules (CG001–CG023), zero dependencies.
+
 ClawGuard is a zero-dependency security scanner for AI agent infrastructure. It reads the configs your agents already have — Claude Code, Codex, Cursor, OpenCode, Cline, Gemini, Copilot, Aider, OpenClaw, generic skill directories — and flags the places where 2026's incidents actually bit:
 
 - plaintext credentials in agent configs (the ClawHavoc harvest)
@@ -49,12 +51,13 @@ clawguard [options]
   --base <ref>    With --history: only commits since <ref> (PR mode)
   --probe         Spawn stdio MCP servers, hash tool definitions (CG021)
   --ignore <file> Suppressions file (default: ./.clawguardignore if present)
+  --fail-on <lvl> Severity that triggers exit 1: high (default), med, info, none
   --strict        Exit 1 on ANY finding (default: HIGH only)
   --list          Show detected harnesses and locations
   --no-color      Plain output
 ```
 
-Exit codes: `0` clean, `1` HIGH findings (or any, with `--strict`), `2` usage error, `3` new findings since a `--diff` baseline.
+Exit codes: `1` when a finding reaches the threshold (`--fail-on`, default HIGH; `--strict` lowers it to any finding), `0` otherwise — including med/info-only scans under the default threshold, `2` usage error, `3` new findings since a `--diff` baseline.
 
 Suppressions: a `.clawguardignore` file acknowledges known findings instead of drowning in them. One entry per line, `#` comments allowed:
 
@@ -99,19 +102,20 @@ workspace on request; the CLI and MCP server below work the same either way.
 ```
 
 or after a global install: `clawguard-mcp`. One tool: `scan {path?}`.
-`server.json` in the repo root is the draft manifest for the official MCP
-registry (publishing waits on an npm account; see Roadmap).
+`server.json` in the repo root is the manifest for the official MCP registry;
+the listing (`io.github.ApatheticMioz/clawguard`) is live via OIDC publishing.
+An npm publish of the package itself still waits on an npm account (see Roadmap).
 
 ### Try it on Glama
 
 [![clawguard MCP server](https://glama.ai/mcp/servers/ApatheticMioz/clawguard/badges/score.svg)](https://glama.ai/mcp/servers/ApatheticMioz/clawguard)
 
-This server is listed on [Glama](https://glama.ai/mcp/servers/ApatheticMioz/clawguard): quality score, tool browsing, and online testing with MCP Inspector. (Ingestion is scheduled; the badge updates automatically once the registry sync completes.)
+This server is listed on [Glama](https://glama.ai/mcp/servers/ApatheticMioz/clawguard): quality score, tool browsing, and online testing with MCP Inspector. Ingestion is scheduled and the badge updates automatically when the sync completes; until then the listing page itself returns 404 while the badge resolves to its "not listed yet" state.
 
 ### GitHub Action
 
 ```yaml
-- uses: ApatheticMioz/clawguard@v0.4.0   # or @v0 for the moving v0 tag
+- uses: ApatheticMioz/clawguard@v0.5.0   # or @v0 for the moving v0 tag
   with:
     path: '.'          # directory to scan (default: workspace)
     strict: 'false'    # 'true' fails on ANY finding, not just HIGH

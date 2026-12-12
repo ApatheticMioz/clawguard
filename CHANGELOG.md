@@ -2,10 +2,44 @@
 
 All notable changes to this project. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.5.0] - 2026-12-12
+
+- CG022: skills that instruct the agent to edit their own configuration
+  (settings.json / SKILL.md self-modification) are flagged - the config that
+  approves a skill is inside the skill's reach.
+- CG023: typosquat heuristic - a skill name within one edit of a
+  high-download registry skill (skill-vetter, gog, github, ...) is flagged
+  for a content diff before trust.
+- 23 rules total (CG001-CG023). Test suite verifies 21 via fixtures;
+  CG020/CG021 have dedicated history/probe tests.
+- README "Try it on Glama" section - the backlink punkpeye/awesome-mcp-servers
+  requires before accepting an MCP-server entry.
+- Version surfaces synced: plugin manifest, server.json OCI tag, site footer,
+  SECURITY.md supported-versions table.
+
+## [0.4.0] - 2026-12-12
+
+- 21 rules (CG001-CG021): plaintext credentials, unpinned packages,
+  curl-pipe-bash skills, hidden comment payloads, instruction overrides,
+  wildcard permissions, auto-approved MCP servers, filesystem servers rooted
+  at `/`, shell-wrapped commands, project-local secrets, plaintext-HTTP MCP.
+- `--history` / `--base <ref>`: git-history audit of config changes; a
+  backdoor in a reverted commit still surfaces. Exit code 3 on drift.
+- `--probe`: spawns stdio MCP servers, hashes tool name+description+schema,
+  pins a baseline; redefinition between runs is a finding (rug-pull detection).
+- Suppressions: `.clawguardignore` / `--ignore <file>`, rule-level and
+  path-scoped.
+- `--sarif` output for GitHub code scanning; `--fail-on <high|med|info|none>`.
+- `schemaVersion: 1` in `--json` output, contract-tested.
+- Threat feed expanded to 22 incidents (through Dec 2026).
+- OG/Twitter card meta tags; terminal demo screenshot in README.
+
 ## [0.3.0] - 2026-12-12
 
-- Zero-dependency MCP server (`bin/clawguard-mcp.js`): agents can call the scanner over stdio.
-- Official MCP registry listing (`io.github.ApatheticMioz/clawguard`) via GitHub OIDC publishing.
+- Zero-dependency MCP server (`bin/clawguard-mcp.js`): agents can call the
+  scanner over stdio.
+- Official MCP registry listing (`io.github.ApatheticMioz/clawguard`) via
+  GitHub OIDC publishing.
 - Docker image on GHCR with the registry's `io.modelcontextprotocol.server.name` label.
 - ClawHub-ready skill wrapper (`skills/clawguard`).
 
@@ -21,22 +55,5 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ## [0.1.1] - 2026-12-12
 
-- First public release: 13-rule CLI for agent harness configs, MCP server definitions, and skills.
-
-## [Unreleased]
-
-- CG019: remote MCP server over plaintext HTTP flagged.
-- CG020: git-history config audit (`--history`, `--base <ref>` for PR mode).
-- Exit code 3 for drift (`--diff`); baseline-maturity note in terminal output.
-- Suppressions: `.clawguardignore` / `--ignore <file>` (rule-level and path-scoped).
-- CG021 live probe: `--probe` spawns stdio MCP servers, hashes tool name+description+schema, pins a baseline; drift between runs is a finding (rug-pull detection).
-- CG022: skills that instruct the agent to edit its own config (self-modification clause) flagged.
-
-## [0.4.0] - 2026-12-12
-
-- 18 rules (CG001-CG018), incl. unpinned-package and executable-sibling skill checks.
-- `--sarif` output for GitHub code scanning; `--fail-on <high|med|info|none>` thresholds.
-- `schemaVersion: 1` in `--json` output.
-- Threat feed expanded to 22 incidents (through Dec 2026).
-- OG/Twitter card meta tags wired on the site.
-- Terminal demo screenshot in README; version bumped to 0.4.0 (OCI tag follows).- CG023: typosquat heuristic - skill names within one edit of a high-download registry skill (skill-vetter, gog, github, ...) are flagged for a content diff before trust.
+- First public release: 13-rule CLI for agent harness configs, MCP server
+  definitions, and skills.

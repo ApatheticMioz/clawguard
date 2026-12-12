@@ -1,5 +1,5 @@
 {
-  "name": "clawguard-scanner",
+  "name": "@apatheticmioz/clawguard",
   "version": "0.5.0",
   "description": "Security scanner for AI agent harnesses, MCP servers, and skills. You gave your AI a shell — check what it can reach.",
   "bin": {

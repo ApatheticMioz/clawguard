@@ -179,6 +179,20 @@ clawguard --json     # for CI</pre>
   </div>
 </section>
 
+<section id="compare">
+  <h2><span class="hash">#</span> where it fits</h2>
+  <p class="section-sub">Overlap in this space is real; stating it plainly is cheaper than being caught by it.</p>
+  <table>
+    <thead><tr><th>Tool</th><th>What it does well</th><th>Where ClawGuard differs</th></tr></thead>
+    <tbody>
+      <tr><td>snyk/agent-scan</td><td>probes live MCP servers, analyzes tool descriptions</td><td>static on-disk audit of what configs say; <code>--probe</code> hashes tool definitions to catch silent redefinition; CI exit codes</td></tr>
+      <tr><td>geiger</td><td>machine-wide inventory, exposure labels, drift alarm</td><td>content rules on skill text (curl-pipe-bash, base64, hidden comments, unpinned packages), SARIF, <code>--fail-on</code>, git-history audit</td></tr>
+      <tr><td>agent-audit</td><td>forensic audit, 296 rules, optional LLM cross-check</td><td>zero dependencies, deterministic, no LLM required</td></tr>
+      <tr><td>SkillSpector / skill-scanner</td><td>pre-install scan of a single skill</td><td>post-install, whole-machine audit including harness configs and MCP definitions</td></tr>
+    </tbody>
+  </table>
+</section>
+
 <section id="audit">
   <h2><span class="hash">#</span> want a second pair of eyes?</h2>
   <p class="section-sub">Open an issue with your agent configs (redact the keys) and they get a ClawGuard run plus a manual read of whatever a scanner can't see. Findings come back as a report within a day. Free while the tool is young; paid audits once sponsors are in.</p>

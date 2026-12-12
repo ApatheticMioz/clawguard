@@ -66,6 +66,8 @@ skills/deploy/**   # suppress any rule under this path
 
 Suppressed findings are counted in `--json` output (`meta.suppressed`) and announced in terminal output, so silence is never mistaken for absence.
 
+The `--json` shape is documented in [docs/findings.schema.json](docs/findings.schema.json) so CI consumers can validate reports. The paid-audit deliverable is spelled out in [docs/audit-service.md](docs/audit-service.md) — scope, deliverables, turnaround, price, and what is explicitly out of scope.
+
 **Drift gating:** `clawguard --save` commits a baseline; `clawguard --diff` (in CI or pre-commit) fails when a config change introduces a finding that wasn't there before — new skills, new MCP servers, new wildcard grants. Drop `clawguard --strict` into CI as a gate: every new skill or MCP server gets scanned before merge.
 
 ### Claude Code plugin

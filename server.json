@@ -12,8 +12,8 @@
   "websiteUrl": "https://apatheticmioz.github.io/clawguard/",
   "packages": [
     {
-      "registryType": "npm",
-      "identifier": "@apatheticmioz/clawguard",
+      "registryType": "oci",
+      "identifier": "ghcr.io/apatheticmioz/clawguard",
       "version": "0.3.0",
       "transport": {
         "type": "stdio"

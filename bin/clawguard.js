@@ -19,6 +19,7 @@ Options:
   --diff <file>   Compare against a baseline file; report new/resolved findings
   --history       Audit git history of committed agent configs (CG020)
   --base <ref>    With --history: only commits since <ref> (PR mode)
+  --ignore <file> Suppressions file (default: ./.clawguardignore if present)
   --strict        Exit 1 on ANY finding (default: exit 1 on HIGH only)
   --fail-on <lvl> Exit 1 at or above <lvl> (high|med|info|none)
   --no-color      Disable ANSI colors
@@ -64,6 +65,7 @@ function parseArgs(argv) {
     else if (a === '--save') opts.save = true;
     else if (a === '--history') opts.history = true;
     else if (a === '--base') opts.base = argv[++i] || null;
+    else if (a === '--ignore') opts.ignore = argv[++i] || null;
     else if (a === '--sarif') opts.sarif = true;
     else if (a === '--fail-on') opts.failOn = argv[++i] || 'high';
     else if (a === '--md') opts.md = argv[++i] || 'clawguard-report.md';
@@ -98,6 +100,19 @@ function main() {
   if (opts.history) {
     const { scanHistory } = require('../src/scan');
     result.findings = result.findings.concat(scanHistory({ paths: opts.paths, base: opts.base }));
+  }
+
+  // suppressions: acknowledge known findings instead of drowning in them
+  const supFile = opts.ignore || (require('fs').existsSync('.clawguardignore') ? '.clawguardignore' : null);
+  if (supFile) {
+    const { loadSuppressions, applySuppressions } = require('../src/suppress');
+    const { entries, file } = loadSuppressions(supFile);
+    if (entries.length) {
+      const applied = applySuppressions(result.findings, entries);
+      result.findings = applied.kept;
+      result.meta.suppressed = applied.suppressed.length;
+      result.meta.suppressionsFile = file;
+    }
   }
 
   if (opts.sarif) {
@@ -166,6 +181,9 @@ function main() {
     process.stdout.write(renderJson(result));
   } else {
     process.stdout.write(renderTerminal(result, { color: opts.color && !process.env.NO_COLOR }));
+    if (result.meta.suppressed) {
+      process.stdout.write(`\x1b[90msuppressed ${result.meta.suppressed} finding(s) via ${result.meta.suppressionsFile}\x1b[0m\n`);
+    }
     if (opts.md) {
       const fs = require('fs');
       fs.writeFileSync(opts.md, renderMarkdown(result), 'utf8');

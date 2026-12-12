@@ -94,6 +94,15 @@ assert.strictEqual(sarif.version, '2.1.0');
 assert.strictEqual(sarif.runs[0].results.length, result.findings.length);
 assert.ok(sarif.runs[0].tool.driver.rules.length >= 17);
 
+// suppressions: rule-level and location-scoped
+const { parseSuppressions, applySuppressions } = require('../src/suppress');
+const supEntries = parseSuppressions(['CG007', '# comment line', 'CG011:skills/evil-skill/**'].join('\n'));
+const supRes = applySuppressions(result.findings, supEntries);
+assert.ok(supRes.kept.every((f) => f.rule !== 'CG007'), 'rule-level suppression removes CG007');
+assert.ok(supRes.suppressed.some((f) => f.rule === 'CG007'), 'suppressed list records CG007');
+assert.ok(supRes.kept.every((f) => !(f.rule === 'CG011' && /skills[\\/]+evil/.test(f.location.replace(/\\/g, '/')))), 'location-scoped suppression');
+assert.ok(supRes.kept.some((f) => f.rule === 'CG011'), 'other CG011 locations survive scoped suppression');
+
 // git-history audit (CG020) on a real repo fixture
 const { execSync } = require('child_process');
 const repo = path.join(tmp, 'repo');

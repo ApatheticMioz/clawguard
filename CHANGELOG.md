@@ -28,6 +28,7 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 - CG019: remote MCP server over plaintext HTTP flagged.
 - CG020: git-history config audit (`--history`, `--base <ref>` for PR mode).
 - Exit code 3 for drift (`--diff`); baseline-maturity note in terminal output.
+- Suppressions: `.clawguardignore` / `--ignore <file>` (rule-level and path-scoped).
 
 ## [0.4.0] - 2026-12-12
 

@@ -46,12 +46,23 @@ clawguard [options]
   --diff <file>   Compare against a baseline; report new/resolved findings
   --history       Audit git history of committed agent configs (CG020)
   --base <ref>    With --history: only commits since <ref> (PR mode)
+  --ignore <file> Suppressions file (default: ./.clawguardignore if present)
   --strict        Exit 1 on ANY finding (default: HIGH only)
   --list          Show detected harnesses and locations
   --no-color      Plain output
 ```
 
 Exit codes: `0` clean, `1` HIGH findings (or any, with `--strict`), `2` usage error, `3` new findings since a `--diff` baseline.
+
+Suppressions: a `.clawguardignore` file acknowledges known findings instead of drowning in them. One entry per line, `#` comments allowed:
+
+```
+CG010              # suppress this rule everywhere
+CG011:skills/**    # suppress this rule only under skills/
+skills/deploy/**   # suppress any rule under this path
+```
+
+Suppressed findings are counted in `--json` output (`meta.suppressed`) and announced in terminal output, so silence is never mistaken for absence.
 
 **Drift gating:** `clawguard --save` commits a baseline; `clawguard --diff` (in CI or pre-commit) fails when a config change introduces a finding that wasn't there before — new skills, new MCP servers, new wildcard grants. Drop `clawguard --strict` into CI as a gate: every new skill or MCP server gets scanned before merge.
 

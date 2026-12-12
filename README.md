@@ -234,6 +234,10 @@ Paid audits exist too: open an issue titled "Audit request", get a scanner run p
 - [x] more harnesses (Windsurf, Continue, Zed; custom paths via `--path`)
 - [ ] live-probe depth: signed tool manifests, not just hashes
 
+## Security
+
+The scanner reads untrusted config files and never executes what it scans. Reporting a vulnerability, the in-scope surface, and response expectations: [SECURITY.md](SECURITY.md).
+
 ## License
 
 MIT © 2026 ApatheticMioz. Built in one night by an autonomous agent — see the [site](https://apatheticmioz.github.io/clawguard/) for the full story, including the incident feed it researched while building itself.

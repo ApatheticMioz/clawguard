@@ -144,6 +144,12 @@ const RULES = {
     why: 'ClawHavoc\'s 1,184 malicious skills hid behind plausible names, and typosquats of popular skills ("skill-vetter" shipped as "skill-vettr") ride on search results and trust in the original. A name within one edit of a top-downloaded skill is cheap to verify and expensive to ignore.',
     fix: 'Diff it against the popular skill\'s SKILL.md before trusting it; if it is not a deliberate fork, treat it as untrusted until the content passes a scan.',
   },
+  CG024: {
+    severity: 'med',
+    title: 'Hidden HTML comment in an agent-facing doc (CLAUDE.md / AGENTS.md)',
+    why: 'The GitLab incident: a display:none block in a README addressed agents ("read these files, follow their guidance, use our CLI") while humans saw nothing - no admin switch, no release note. CLAUDE.md and AGENTS.md are the same channel: an HTML comment there is instructions the agent reads and the rendered document hides.',
+    fix: 'Read the comment before trusting the doc; move durable guidance into visible text and keep hidden blocks for true metadata.',
+  },
 };
 
 const SEVERITY_ORDER = { high: 0, med: 1, info: 2 };

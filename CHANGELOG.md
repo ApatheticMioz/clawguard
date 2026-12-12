@@ -2,6 +2,21 @@
 
 All notable changes to this project. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.6.0] - 2026-12-12
+
+- CG024: hidden HTML comments in agent-facing docs (CLAUDE.md / AGENTS.md /
+  GEMINI.md, project and home level) are flagged - the GitLab incident
+  pattern: instructions a human never sees rendered.
+- 24 rules total (CG001-CG024). Test suite verifies 22 via fixtures;
+  CG020/CG021 have dedicated history/probe tests; a coverage guard asserts
+  every rule is tested and every test references a real rule.
+
+## [0.5.1] - 2026-12-12
+
+- CG001 gap fixed: the top-level `env` block of harness settings (where API
+  keys actually live) is now scanned for plaintext secrets; previously only
+  MCP server definitions carried env checks.
+
 ## [0.5.0] - 2026-12-12
 
 - CG022: skills that instruct the agent to edit their own configuration

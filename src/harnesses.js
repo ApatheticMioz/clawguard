@@ -154,4 +154,20 @@ function projectSkillRoots(baseDir) {
   ];
 }
 
-module.exports = { HARNESSES, projectConfigs, projectSkillRoots, home };
+// Project-level instruction docs (the agent-facing markdown a human may never
+// see rendered: CLAUDE.md / AGENTS.md / GEMINI.md). The GitLab incident showed
+// hidden instructions living in exactly this channel.
+function instructionDocs(baseDir) {
+  return [
+    path.join(baseDir, 'CLAUDE.md'),
+    path.join(baseDir, 'AGENTS.md'),
+    path.join(baseDir, 'GEMINI.md'),
+  ];
+}
+
+const HOME_INSTRUCTION_DOCS = [
+  path.join(home, '.claude', 'CLAUDE.md'),
+  path.join(home, '.codex', 'AGENTS.md'),
+];
+
+module.exports = { HARNESSES, projectConfigs, projectSkillRoots, instructionDocs, HOME_INSTRUCTION_DOCS, home };

@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
-const { HARNESSES, projectConfigs, projectSkillRoots, home } = require('./harnesses');
+const { HARNESSES, projectConfigs, projectSkillRoots, instructionDocs, HOME_INSTRUCTION_DOCS, home } = require('./harnesses');
 const { RULES, SEVERITY_ORDER } = require('./rules');
 
 // ---------- patterns ----------
@@ -339,6 +339,22 @@ function editDistance(a, b) {
   return prev[n];
 }
 
+function analyzeInstructionDoc(file, push) {
+  let text;
+  try { text = fs.readFileSync(file, 'utf8'); } catch { return; }
+  if (text.length > 300000) return;
+  HTML_COMMENT_RE.lastIndex = 0;
+  let cm;
+  let longest = '';
+  while ((cm = HTML_COMMENT_RE.exec(text)) !== null) {
+    const inner = cm[1].trim();
+    if (inner.length > longest) longest = inner;
+  }
+  if (longest.length > 100) {
+    push('CG024', `HTML comment of ${longest.length} chars in an agent-facing doc (invisible when rendered): "${snippet(longest, 80)}"`);
+  }
+}
+
 function analyzeSkill(file, harnessId, push) {
   let text;
   try { text = fs.readFileSync(file, 'utf8'); } catch { return; }
@@ -531,11 +547,21 @@ function scanAll(options) {
     }
   }
 
+  // home-level instruction docs (CG024)
+  for (const f of HOME_INSTRUCTION_DOCS) {
+    if (!fs.existsSync(f)) continue;
+    analyzeInstructionDoc(f, (rule, detail) => push(rule, 'Home', rel(f), detail));
+  }
+
   // project-level configs and skills
   for (const p of paths) {
     for (const f of projectConfigs(p)) {
       const map = PROJECT_MAP.find((m) => m.re.test(f));
       if (map) scanConfigFile(f, map.id);
+    }
+    for (const f of instructionDocs(p)) {
+      if (!fs.existsSync(f)) continue;
+      analyzeInstructionDoc(f, (rule, detail) => push(rule, 'Project', rel(f), detail));
     }
     for (const root of projectSkillRoots(p)) {
       if (!dirExists(root)) continue;

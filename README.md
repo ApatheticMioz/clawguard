@@ -50,6 +50,26 @@ Exit codes: `0` clean, `1` HIGH findings (or any, with `--strict`; or drift, wit
 
 **Drift gating:** `clawguard --save` commits a baseline; `clawguard --diff` (in CI or pre-commit) fails when a config change introduces a finding that wasn't there before — new skills, new MCP servers, new wildcard grants. Drop `clawguard --strict` into CI as a gate: every new skill or MCP server gets scanned before merge.
 
+### MCP server (agents that audit agents)
+
+`clawguard-mcp` exposes the scanner over stdio as a zero-dependency MCP server
+(hand-rolled JSON-RPC, no SDK — the auditor is auditable):
+
+```jsonc
+{
+  "mcpServers": {
+    "clawguard": {
+      "command": "npx",
+      "args": ["-y", "-p", "github:ApatheticMioz/clawguard", "clawguard-mcp"]
+    }
+  }
+}
+```
+
+or after a global install: `clawguard-mcp`. One tool: `scan {path?}`.
+`server.json` in the repo root is the draft manifest for the official MCP
+registry (publishing waits on an npm account; see Roadmap).
+
 ### GitHub Action
 
 ```yaml

@@ -108,9 +108,9 @@ An npm publish of the package itself still waits on an npm account (see Roadmap)
 
 ### Try it on Glama
 
-[![clawguard MCP server](https://glama.ai/mcp/servers/ApatheticMioz/clawguard/badges/score.svg)](https://glama.ai/mcp/servers/ApatheticMioz/clawguard)
+[![clawguard MCP server](https://glama.ai/mcp/servers/apatheticmioz/clawguard/badges/score.svg)](https://glama.ai/mcp/servers/apatheticmioz/clawguard)
 
-This server is listed on [Glama](https://glama.ai/mcp/servers/ApatheticMioz/clawguard): quality score, tool browsing, and online testing with MCP Inspector. Ingestion is scheduled and the badge updates automatically when the sync completes; until then the listing page itself returns 404 while the badge resolves to its "not listed yet" state.
+This server is listed on [Glama](https://glama.ai/mcp/servers/apatheticmioz/clawguard): quality score, tool browsing, and online testing with MCP Inspector.
 
 ### GitHub Action
 

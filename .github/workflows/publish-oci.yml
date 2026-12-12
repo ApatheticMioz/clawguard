@@ -23,11 +23,13 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        run: echo "VERSION=$(node -p "require('./package.json').version")" >> "$GITHUB_ENV"
       - uses: docker/build-push-action@v6
         with:
           push: true
           tags: |
-            ghcr.io/apatheticmioz/clawguard:0.4.0
+            ghcr.io/apatheticmioz/clawguard:${{ env.VERSION }}
             ghcr.io/apatheticmioz/clawguard:latest
       - name: make package public
         env:

@@ -27,7 +27,7 @@ jobs:
         with:
           push: true
           tags: |
-            ghcr.io/apatheticmioz/clawguard:0.3.0
+            ghcr.io/apatheticmioz/clawguard:0.4.0
             ghcr.io/apatheticmioz/clawguard:latest
       - name: make package public
         env:

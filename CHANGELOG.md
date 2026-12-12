@@ -25,8 +25,11 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-12
+
 - 18 rules (CG001-CG018), incl. unpinned-package and executable-sibling skill checks.
 - `--sarif` output for GitHub code scanning; `--fail-on <high|med|info|none>` thresholds.
 - `schemaVersion: 1` in `--json` output.
 - Threat feed expanded to 22 incidents (through Dec 2026).
 - OG/Twitter card meta tags wired on the site.
+- Terminal demo screenshot in README; version bumped to 0.4.0 (OCI tag follows).

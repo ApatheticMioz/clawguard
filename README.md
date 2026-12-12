@@ -4,6 +4,8 @@
 ![Node](https://img.shields.io/badge/node-%E2%89%A518-green)
 ![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
 
+![clawguard scanning a sample agent workspace: four findings, exit 1](docs/assets/terminal.png)
+
 **You gave your AI a shell. Check what it can reach.**
 
 ClawGuard is a zero-dependency security scanner for AI agent infrastructure. It reads the configs your agents already have — Claude Code, Codex, Cursor, OpenCode, Cline, Gemini, Copilot, Aider, OpenClaw, generic skill directories — and flags the places where 2026's incidents actually bit:

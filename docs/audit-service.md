@@ -29,6 +29,26 @@ Runtime behaviour (that is `agent-scan`'s country), model selection, and
 anything that requires the workspace to phone home. ClawGuard judges what
 the agent can reach on disk; this audit adds the human read on top.
 
+## What a finding looks like
+
+Straight from a real run (this machine, this week):
+
+```
+### [MED] CG005 - Auto-approved MCP servers
+
+- Harness: Claude Code / Claude Desktop
+- Location: .claude/settings.json
+- What was found: enableAllProjectMcpServers: true - project configs can
+  self-approve (CVE-2025-59536 class)
+- Why it matters: repo-controlled .mcp.json could auto-approve all MCP
+  servers on launch - a malicious repo became code execution the moment
+  you opened it.
+- Fix: require explicit per-server approval; block blanket enable-all flags
+  in shared/project configs.
+```
+
+Every finding ships with the fix, not just the complaint.
+
 ## Ordering
 
 Open an issue titled "Audit request", attach or link the workspace (or a

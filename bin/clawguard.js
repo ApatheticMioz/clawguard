@@ -18,6 +18,7 @@ Options:
   --save          Write findings baseline to .clawguard-baseline.json and exit
   --diff <file>   Compare against a baseline file; report new/resolved findings
   --strict        Exit 1 on ANY finding (default: exit 1 on HIGH only)
+  --fail-on <lvl> Exit 1 at or above <lvl> (high|med|info|none)
   --no-color      Disable ANSI colors
   --list          List detected harnesses and config/skill locations, then exit
   --help          Show this help
@@ -43,6 +44,7 @@ function parseArgs(argv) {
     version: false,
     save: false,
     sarif: false,
+    failOn: null,
     diff: null,
   };
   for (let i = 0; i < argv.length; i++) {
@@ -55,6 +57,7 @@ function parseArgs(argv) {
     else if (a === '--version' || a === '-V') opts.version = true;
     else if (a === '--save') opts.save = true;
     else if (a === '--sarif') opts.sarif = true;
+    else if (a === '--fail-on') opts.failOn = argv[++i] || 'high';
     else if (a === '--md') opts.md = argv[++i] || 'clawguard-report.md';
     else if (a === '--diff') opts.diff = argv[++i] || '.clawguard-baseline.json';
     else if (a === '--path') opts.paths.push(argv[++i] || process.cwd());
@@ -159,7 +162,15 @@ function main() {
 
   const high = result.findings.some((f) => f.severity === 'high');
   const any = result.findings.length > 0;
-  process.exit(opts.strict ? (any ? 1 : 0) : high ? 1 : 0);
+  let exit;
+  if (opts.strict) exit = any ? 1 : 0;
+  else if (opts.failOn === 'none') exit = 0;
+  else if (opts.failOn) {
+    const rank = { high: 3, med: 2, info: 1 };
+    const thr = rank[opts.failOn];
+    exit = thr && result.findings.some((f) => rank[f.severity] >= thr) ? 1 : 0;
+  } else exit = high ? 1 : 0;
+  process.exit(exit);
 }
 
 main();

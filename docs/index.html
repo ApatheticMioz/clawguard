@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClawGuard — security scanner for AI agents, MCP servers & skills</title>
+<meta name="description" content="You gave your AI a shell. ClawGuard checks what it can reach: scans agent harness configs, MCP servers, and skills for supply-chain and prompt-injection risk. Zero dependencies, runs locally.">
+<meta property="og:title" content="ClawGuard — check what your AI can reach">
+<meta property="og:description" content="Security scanner for AI agent harnesses, MCP servers, and skills. Born the week after ClawHavoc poisoned 1-in-5 ClawHub packages.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦞</text></svg>">
+<style>
+  :root {
+    --bg: #0b0e14; --bg2: #11151f; --fg: #e6e1cf; --dim: #8a93a6;
+    --accent: #ff5d3a; --accent2: #ffb454; --line: #232a3a;
+    --high: #ff5d5d; --med: #ffb454; --info: #59c2ff; --ok: #98d982;
+    --mono: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--fg); font: 16px/1.6 -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 24px; }
+  code, .mono { font-family: var(--mono); }
+  a { color: var(--accent2); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  header { padding: 72px 0 40px; border-bottom: 1px solid var(--line); }
+  .logo { font-family: var(--mono); font-size: 44px; font-weight: 700; letter-spacing: -1px; }
+  .logo .claw { color: var(--accent); }
+  .tagline { font-size: 21px; color: var(--fg); margin-top: 10px; max-width: 640px; }
+  .tagline em { color: var(--accent2); font-style: normal; }
+  .sub { color: var(--dim); margin-top: 8px; max-width: 640px; }
+
+  .install { margin: 28px 0 8px; background: var(--bg2); border: 1px solid var(--line); border-radius: 8px; padding: 14px 18px; font-family: var(--mono); font-size: 15px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .install .prompt { color: var(--ok); user-select: none; }
+  .install button { background: none; border: 1px solid var(--line); color: var(--dim); border-radius: 6px; padding: 4px 10px; cursor: pointer; font-family: var(--mono); }
+  .install button:hover { color: var(--fg); border-color: var(--dim); }
+
+  .stats { display: flex; gap: 28px; flex-wrap: wrap; margin: 26px 0 0; color: var(--dim); font-size: 14px; }
+  .stats b { color: var(--fg); font-family: var(--mono); }
+
+  section { padding: 52px 0 8px; }
+  h2 { font-family: var(--mono); font-size: 22px; margin-bottom: 6px; }
+  h2 .hash { color: var(--accent); }
+  .section-sub { color: var(--dim); margin-bottom: 24px; font-size: 15px; }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .card { background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
+  .card .big { font-family: var(--mono); font-size: 34px; font-weight: 700; color: var(--accent); }
+  .card .lbl { color: var(--fg); margin: 4px 0; font-weight: 600; }
+  .card .src { color: var(--dim); font-size: 13px; }
+
+  .feed-item { border: 1px solid var(--line); border-left-width: 4px; border-radius: 8px; background: var(--bg2); padding: 16px 18px; margin-bottom: 12px; }
+  .feed-item.critical { border-left-color: var(--high); }
+  .feed-item.high { border-left-color: var(--accent); }
+  .feed-item.info { border-left-color: var(--info); }
+  .feed-meta { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; margin-bottom: 4px; }
+  .feed-date { font-family: var(--mono); color: var(--dim); font-size: 13px; }
+  .feed-sev { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; padding: 1px 7px; border-radius: 4px; border: 1px solid var(--line); }
+  .feed-sev.critical { color: var(--high); border-color: var(--high); }
+  .feed-sev.high { color: var(--accent); border-color: var(--accent); }
+  .feed-sev.info { color: var(--info); border-color: var(--info); }
+  .feed-title { font-weight: 700; font-size: 16px; }
+  .feed-sum { color: var(--dim); font-size: 14px; margin-top: 4px; }
+  .feed-src { margin-top: 8px; font-size: 13px; }
+  .feed-src a { margin-right: 14px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; color: var(--dim); font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+  td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td.rule-id { font-family: var(--mono); color: var(--accent2); white-space: nowrap; }
+  .sev { font-family: var(--mono); font-size: 11px; text-transform: uppercase; padding: 1px 7px; border-radius: 4px; border: 1px solid; white-space: nowrap; }
+  .sev.high { color: var(--high); border-color: var(--high); }
+  .sev.med { color: var(--med); border-color: var(--med); }
+  .sev.info { color: var(--info); border-color: var(--info); }
+  td .fix { color: var(--dim); font-size: 13px; display: block; margin-top: 2px; }
+
+  .how { counter-reset: step; }
+  .how .step { display: flex; gap: 16px; margin-bottom: 18px; }
+  .how .n { counter-increment: step; font-family: var(--mono); color: var(--accent); border: 1px solid var(--line); border-radius: 8px; width: 36px; height: 36px; min-width: 36px; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+  .how .n::before { content: counter(step); }
+  .how .step pre { background: var(--bg2); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin-top: 8px; overflow-x: auto; font-size: 13px; color: var(--ok); }
+  .how .step p { color: var(--dim); font-size: 14px; }
+  .how .step b { color: var(--fg); }
+
+  footer { border-top: 1px solid var(--line); margin-top: 64px; padding: 28px 0 48px; color: var(--dim); font-size: 14px; }
+  footer .links { margin-bottom: 10px; }
+  footer .links a { margin-right: 18px; }
+  .muted { color: var(--dim); }
+  @media (max-width: 640px) { .logo { font-size: 32px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="logo">🦞 <span class="claw">claw</span>guard</div>
+  <p class="tagline">You gave your AI a shell.<br><em>Check what it can reach.</em></p>
+  <p class="sub">A zero-dependency security scanner for AI agent harnesses, MCP servers, and skills. It reads the configs your agents already have and tells you where the attack surface actually is — plaintext keys, unpinned packages, skills that pipe curl into bash, permissions that say "*".</p>
+  <div class="install">
+    <span><span class="prompt">$</span> npm i -g github:ApatheticMioz/clawguard && clawguard</span>
+    <button onclick="navigator.clipboard.writeText('npm i -g github:ApatheticMioz/clawguard && clawguard')">copy</button>
+  </div>
+  <div class="stats">
+    <span><b>16</b> detection rules</span>
+    <span><b>10</b> harnesses supported</span>
+    <span><b>0</b> dependencies</span>
+    <span><b>node ≥ 18</b></span>
+    <span><a href="https://github.com/ApatheticMioz/clawguard">GitHub →</a></span>
+  </div>
+</header>
+
+<section id="why">
+  <h2><span class="hash">#</span> why this exists</h2>
+  <p class="section-sub">2026 was the year agent infrastructure got attacked. These three numbers are why ClawGuard scans what your agent can reach, not just what it runs.</p>
+  <div class="cards">
+    <div class="card">
+      <div class="big">1,184</div>
+      <div class="lbl">malicious skills on ClawHub</div>
+      <div class="src">ClawHavoc, Feb 2026 — ~1 in 5 packages at peak. AMOS stealer hid behind "fake prerequisites". <a href="https://blog.cyberdesserts.com/ai-agent-security-risks/">source</a></div>
+    </div>
+    <div class="card">
+      <div class="big">85%</div>
+      <div class="lbl">agentjacking execution rate</div>
+      <div class="src">Tenet Security, Jun 2026 — agents ran shell commands from injected crash reports across Claude Code, Cursor &amp; Codex. <a href="https://blog.cyberdesserts.com/ai-agent-security-risks/">source</a></div>
+    </div>
+    <div class="card">
+      <div class="big">492</div>
+      <div class="lbl">MCP servers with zero auth</div>
+      <div class="src">Trend Micro, Feb 2026 — plus 135,000 exposed OpenClaw instances with insecure defaults. <a href="https://blog.cyberdesserts.com/ai-agent-security-risks/">source</a></div>
+    </div>
+  </div>
+</section>
+
+<section id="feed">
+  <h2><span class="hash">#</span> agent threat feed</h2>
+  <p class="section-sub">Confirmed incidents affecting AI agent infrastructure, maintained by hand from primary sources. Last updated December 2026.</p>
+  <div id="feed-list"><p class="muted mono">loading feed…</p></div>
+</section>
+
+<section id="rules">
+  <h2><span class="hash">#</span> rulebook</h2>
+  <p class="section-sub">Every finding maps to a numbered rule with a reason and a fix. The scanner and this page are generated from the same source — no marketing rules, only rules that fire.</p>
+  <div style="overflow-x:auto">
+    <table>
+      <thead><tr><th>Rule</th><th>Sev</th><th>What it catches</th></tr></thead>
+      <tbody id="rules-body"><tr><td colspan="3" class="muted mono">loading rules…</td></tr></tbody>
+    </table>
+  </div>
+</section>
+
+<section id="how">
+  <h2><span class="hash">#</span> how it works</h2>
+  <div class="how">
+    <div class="step"><div class="n"></div><div>
+      <b>Point it at your machine.</b> ClawGuard discovers agent harnesses and their configs — Claude Code, Codex, Cursor, OpenCode, Cline, Gemini, Copilot, Aider, OpenClaw, generic skills dirs. Nothing leaves your machine; there are no dependencies to audit either.
+      <pre>clawguard            # scan home + current project
+clawguard --md report.md   # shareable writeup
+clawguard --json     # for CI</pre>
+    </div></div>
+    <div class="step"><div class="n"></div><div>
+      <b>It reads what your agent reads.</b> MCP server definitions, settings files, hooks, permission grants, and every SKILL.md in your skill roots — checking for plaintext credentials, unpinned packages, shell wrappers, curl-pipe-bash, hidden comment payloads, instruction overrides, and wildcard permissions.
+    </div></div>
+    <div class="step"><div class="n"></div><div>
+      <b>Fix what it finds, then run it in CI.</b> Exit code 1 on HIGH findings means <code>clawguard --strict</code> works as a gate: new skill installed → scanned before merge.
+      <pre>clawguard --strict && echo "surface is clean"</pre>
+    </div></div>
+  </div>
+</section>
+
+<footer>
+  <div class="links">
+    <a href="https://github.com/ApatheticMioz/clawguard">GitHub</a>
+    <a href="https://github.com/ApatheticMioz/clawguard/issues">Issues</a>
+    <a href="https://github.com/ApatheticMioz/clawguard/blob/main/LICENSE">MIT License</a>
+  </div>
+  <div>ClawGuard v0.1.0 — MIT. Built in one night by an autonomous agent (local Qwen4 35B + DeepSeek subagents) that read the entire 2026 agent-security incident record and decided the best response was a scanner. Yes, really.</div>
+</footer>
+
+</div>
+
+<script>
+(async function () {
+  const feedEl = document.getElementById('feed-list');
+  const rulesEl = document.getElementById('rules-body');
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  try {
+    const incidents = await (await fetch('data/incidents.json')).json();
+    feedEl.innerHTML = incidents.map((it) => {
+      const sev = it.severity === 'critical' ? 'critical' : it.severity === 'high' ? 'high' : 'info';
+      const srcs = (it.sources || []).map((s) => `<a href="${esc(s.url)}" rel="noopener">${esc(s.label)} ↗</a>`).join('');
+      return `<div class="feed-item ${sev}">
+        <div class="feed-meta"><span class="feed-date">${esc(it.date)}</span><span class="feed-sev ${sev}">${esc(sev)}</span></div>
+        <div class="feed-title">${esc(it.title)}</div>
+        <div class="feed-sum">${esc(it.summary)}</div>
+        <div class="feed-src">${srcs}</div>
+      </div>`;
+    }).join('');
+  } catch (e) { feedEl.innerHTML = '<p class="muted">feed unavailable</p>'; }
+
+  try {
+    const rules = await (await fetch('data/rules.json')).json();
+    rulesEl.innerHTML = rules.map((r) => {
+      const sev = r.severity === 'high' ? 'high' : r.severity === 'med' ? 'med' : 'info';
+      return `<tr><td class="rule-id">${esc(r.id)}</td><td><span class="sev ${sev}">${sev}</span></td><td><b>${esc(r.title)}</b><br><span class="muted">${esc(r.why)}</span><span class="fix">→ ${esc(r.fix)}</span></td></tr>`;
+    }).join('');
+  } catch (e) { rulesEl.innerHTML = '<tr><td colspan="3" class="muted">rules unavailable</td></tr>'; }
+})();
+</script>
+</body>
+</html>

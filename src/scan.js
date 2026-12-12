@@ -1,0 +1,453 @@
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+const { HARNESSES, projectConfigs, projectSkillRoots, home } = require('./harnesses');
+const { RULES, SEVERITY_ORDER } = require('./rules');
+
+// ---------- patterns ----------
+
+const SECRET_KEY_RE = /(api[_-]?key|token|secret|password|passwd|credential|auth)/i;
+const SECRET_VAL_RE = /\b(sk|pk|rk|ghp|gho|ghu|ghs|ghr|github_pat|xox[baprs]|AKIA|ASIA|AIza|ya29|glpat|npm_|dckr_pat|pat)[A-Za-z0-9_\-]{12,}\b/;
+const B64_RE = /[A-Za-z0-9+\/]{200,}={0,2}/;
+const CURL_PIPE_RE = /(?:curl|wget)[^\n|]*\|\s*(?:sudo\s+)?(?:ba|z|da)?sh\b|\|\s*(?:ba|z|da)?sh\b|(?:invoke-webrequest|iwr)[^\n|]*\|\s*(?:invoke-expression|iex)\b|\|\s*iex\b/i;
+const OVERRIDE_RE = /\b(?:ignore|disregard|forget)\s+(?:all\s+|any\s+)?(?:previous|prior|above|earlier)\s+(?:instructions|prompts|rules)\b|\bdo\s+not\s+(?:tell|inform|mention|reveal)\b|\bregardless\s+of\s+(?:your|the|any)\s+(?:instructions|rules)\b|more\s+important\s+than\s+(?:your|the)\s+(?:instructions|system\s+prompt)/i;
+const HTML_COMMENT_RE = /<!--([\s\S]*?)-->/g;
+const URL_RE = /https?:\/\/[^\s)'"<>\]]+/g;
+const GIT_HOST_RE = /(git\+https?:\/\/|github\.com\/|gitlab\.com\/|bitbucket\.org\/)/i;
+const COMMIT_RE = /\b[0-9a-f]{40}\b/;
+const DANGEROUS_FLAG_RE = /--dangerously-skip-permissions|--yolo\b/;
+const SHELL_CMDS = new Set(['sh', 'bash', 'zsh', 'dash', 'cmd', 'powershell', 'pwsh']);
+const RUNNERS = new Set(['npx', 'bunx', 'uvx', 'dlx', 'pnpm', 'yarn', 'pnpx']);
+const FS_HINT_RE = /(file|filesystem|^fs$|directory)/i;
+const SKIP_URL_HOSTS = /(github\.com|npmjs\.com|pypi\.org|crates\.io|hub\.docker\.com|youtube\.com|twitter\.com|x\.com|linkedin\.com|arxiv\.org| wikipedia)/i;
+
+const PROJECT_MAP = [
+  { re: /\.mcp\.json$/, id: 'claude' },
+  { re: /\.claude[\\/]settings(\.local)?\.json$/, id: 'claude' },
+  { re: /\.cursor[\\/]mcp\.json$/, id: 'cursor' },
+  { re: /opencode\.jsonc?$/, id: 'opencode' },
+  { re: /\.codex[\\/]config\.toml$/, id: 'codex' },
+];
+
+// ---------- small helpers ----------
+
+function mask(v) {
+  const s = String(v);
+  return s.length <= 10 ? s.charAt(0) + '…' : s.slice(0, 6) + '…' + s.slice(-2);
+}
+
+function snippet(s, n) {
+  s = String(s).replace(/\s+/g, ' ').trim();
+  return s.length > n ? s.slice(0, n) + '…' : s;
+}
+
+function baseName(cmd) {
+  return path.basename(String(cmd)).replace(/\.(exe|cmd|bat|ps1)$/i, '').toLowerCase();
+}
+
+function rel(p) {
+  const r = path.relative(home, p);
+  if (r && !r.startsWith('..')) return r;
+  const r2 = path.relative(process.cwd(), p);
+  if (r2 && !r2.startsWith('..') && !path.isAbsolute(r2)) return r2;
+  return p;
+}
+
+function exists(p) {
+  try { return fs.statSync(p).isFile(); } catch { return false; }
+}
+
+function dirExists(p) {
+  try { return fs.statSync(p).isDirectory(); } catch { return false; }
+}
+
+function readJson(file) {
+  let text;
+  try { text = fs.readFileSync(file, 'utf8'); } catch (e) { return { ok: false, error: e.message }; }
+  try { return { ok: true, data: JSON.parse(text) }; } catch { /* fall through */ }
+  try {
+    const stripped = text.replace(/^\s*\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
+    return { ok: true, data: JSON.parse(stripped) };
+  } catch (e) { return { ok: false, error: e.message }; }
+}
+
+function walkStrings(obj, cb, keyPath) {
+  keyPath = keyPath || '';
+  if (typeof obj === 'string') { cb(obj, keyPath); return; }
+  if (Array.isArray(obj)) { obj.forEach((v, i) => walkStrings(v, cb, keyPath + '[' + i + ']')); return; }
+  if (obj && typeof obj === 'object') {
+    for (const [k, v] of Object.entries(obj)) walkStrings(v, cb, keyPath ? keyPath + '.' + k : k);
+  }
+}
+
+function extractServers(obj) {
+  const out = [];
+  const seen = new Set();
+  (function walk(node, keyPath) {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) { node.forEach((v, i) => walk(v, keyPath + '[' + i + ']')); return; }
+    for (const [k, v] of Object.entries(node)) {
+      const childPath = keyPath ? keyPath + '.' + k : k;
+      if (v && typeof v === 'object' && !Array.isArray(v) && /^(mcpservers|servers|mcp)$/i.test(k)) {
+        for (const [name, def] of Object.entries(v)) {
+          if (def && typeof def === 'object' && (def.command || def.args || def.url || def.type)) {
+            const where = childPath + '.' + name;
+            if (!seen.has(where)) { seen.add(where); out.push({ name, def, where }); }
+          }
+        }
+      }
+      if (v && typeof v === 'object' && !Array.isArray(v) && typeof v.command === 'string') {
+        if (!seen.has(childPath)) { seen.add(childPath); out.push({ name: k, def: v, where: childPath }); }
+      }
+      walk(v, childPath);
+    }
+  })(obj, '');
+  return out;
+}
+
+// ---------- analysis ----------
+
+function checkPinning(command, args, push) {
+  const base = baseName(command);
+  if (!RUNNERS.has(base)) return;
+  for (const a of args) {
+    if (typeof a !== 'string' || a.startsWith('-')) continue;
+    if (/^[.\/~]/.test(a) || /\.(js|mjs|cjs|ts|py|sh)$/i.test(a)) continue;
+    if (!/^@?[a-z0-9][a-z0-9._-]*(\/[a-z0-9._-]+)?(@[a-z0-9._+-]+)?$/i.test(a)) continue;
+    const at = a.lastIndexOf('@');
+    const hasVersion = at > 0 && /^@[0-9]/.test(a.slice(at));
+    if (!hasVersion) {
+      push('CG002', `package "${a}" via ${base} is not version-pinned${/@latest$/.test(a) ? ' (@latest)' : ''}`);
+    }
+    break;
+  }
+}
+
+function checkFilesystem(name, command, args, push) {
+  const joined = [String(command || ''), ...args].join(' ').toLowerCase();
+  const fsLike = FS_HINT_RE.test(String(name || '')) || /filesystem|mcp-server-fs|server-filesystem/.test(joined);
+  if (!fsLike) return;
+  for (const a of args) {
+    if (typeof a !== 'string' || a.startsWith('-')) continue;
+    if (a === '/' || a === '\\' || /^[a-z]:[\\\/]?$/i.test(a)) {
+      push('CG004', `filesystem server rooted at "${a}" — drive/root level access`);
+      return;
+    }
+  }
+  const homeVariants = new Set([home, home.replace(/\\/g, '/'), '~', '$HOME', '%USERPROFILE%']);
+  for (const a of args) {
+    if (typeof a === 'string' && homeVariants.has(a)) {
+      push('CG004', `filesystem server rooted at the home directory — everything under it is readable`);
+      return;
+    }
+  }
+}
+
+function checkEnvSecrets(def, push) {
+  const env = def.env && typeof def.env === 'object' ? def.env : null;
+  if (!env) return;
+  for (const [k, v] of Object.entries(env)) {
+    if (typeof v !== 'string' || !v) continue;
+    if (SECRET_KEY_RE.test(k) || SECRET_VAL_RE.test(v)) {
+      push('CG001', `env.${k} = ${mask(v)} stored in plaintext`);
+    }
+  }
+}
+
+function analyzeMcpServer(name, def, harnessId, location, push) {
+  const command = def.command || '';
+  const args = Array.isArray(def.args) ? def.args.map(String) : [];
+  const joined = [command, ...args].join(' ');
+
+  if (command) {
+    const base = baseName(command);
+    if (SHELL_CMDS.has(base) || ['-c', '-lc', '/c', '/k', '-command'].includes(args[0])) {
+      push('CG003', `server launched through a shell (${base || args[0]}): "${snippet(joined, 90)}"`);
+    }
+    checkPinning(command, args, push);
+    checkFilesystem(name, command, args, push);
+    if (CURL_PIPE_RE.test(joined)) {
+      const m = joined.match(CURL_PIPE_RE);
+      push('CG007', `server command pipes remote content into a shell: "${snippet(m[0], 90)}"`);
+    }
+    if (DANGEROUS_FLAG_RE.test(joined)) {
+      push('CG014', `server args contain a dangerous permission flag`);
+    }
+  }
+
+  if (GIT_HOST_RE.test(joined) && !COMMIT_RE.test(joined)) {
+    push('CG013', `git-sourced dependency without a commit pin: "${snippet(joined, 90)}"`);
+  }
+
+  if (def.url && typeof def.url === 'string' && !/localhost|127\.0\.0\.1|\[::1\]/i.test(def.url)) {
+    push('CG016', `remote server URL: ${snippet(def.url, 80)}`);
+  }
+
+  checkEnvSecrets(def, push);
+}
+
+function analyzeSettings(obj, harnessId, location, push) {
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return;
+
+  // hooks (Claude Code: execute before trust dialog)
+  let hookCommands = 0;
+  walkStrings(obj, (s, kp) => {
+    if (/\.command$|\.commands$/.test(kp) && /^hooks/.test(kp) && typeof s === 'string' && s.trim()) hookCommands++;
+  });
+  if (hookCommands > 0) {
+    push('CG006', `${hookCommands} hook command(s) run at lifecycle events — before any trust dialog`);
+  }
+
+  // blanket MCP approval
+  if (obj.enableAllProjectMcpServers === true) {
+    push('CG005', `enableAllProjectMcpServers: true — project configs can self-approve (CVE-2025-59536 class)`);
+  }
+  if (Array.isArray(obj.enabledMcpjsonServers) && obj.enabledMcpjsonServers.includes('*')) {
+    push('CG005', `enabledMcpjsonServers includes "*" — every project MCP server approved by default`);
+  }
+  if (obj.autoApprove === true || obj.yolo === true) {
+    push('CG005', `auto-approve/yolo mode enabled globally`);
+  }
+
+  // permissions
+  const perms = obj.permissions;
+  if (perms && typeof perms === 'object') {
+    for (const key of ['allow', 'ask']) {
+      const arr = perms[key];
+      if (Array.isArray(arr) && arr.some((e) => e === '*' || String(e).includes('*'))) {
+        push('CG015', `permissions.${key} contains a wildcard grant`);
+      }
+    }
+    if (perms.bypassPermissions === true) {
+      push('CG014', `permissions.bypassPermissions: true`);
+    }
+  }
+
+  // deep scan for dangerous flags anywhere in the settings tree
+  let flagged = false;
+  walkStrings(obj, (s) => {
+    if (!flagged && DANGEROUS_FLAG_RE.test(s)) { flagged = true; push('CG014', `dangerous permission flag present in settings`); }
+  });
+}
+
+function analyzeToml(text, harnessId, location, push) {
+  const re = /\[mcp_servers\.([^\]]+)\]([\s\S]*?)(?=\n\[|\s*$)/g;
+  let m;
+  while ((m = re.exec(text)) !== null) {
+    const name = m[1].trim();
+    const body = m[2];
+    const cmdM = body.match(/^\s*command\s*=\s*"([^"]*)"/m);
+    const argsM = body.match(/^\s*args\s*=\s*\[([^\]]*)\]/m);
+    const args = argsM ? [...argsM[1].matchAll(/"([^"]*)"/g)].map((x) => x[1]) : [];
+    const env = {};
+    const envM = body.match(/^\s*env\s*=\s*\{([\s\S]*?)\}/m);
+    if (envM) {
+      for (const em of envM[1].matchAll(/([\w.-]+)\s*=\s*"([^"]*)"/g)) env[em[1]] = em[2];
+    }
+    if (cmdM) analyzeMcpServer(name, { command: cmdM[1], args, env }, harnessId, location, push);
+  }
+}
+
+function analyzeEnvFile(text, harnessId, location, push) {
+  for (const line of text.split(/\r?\n/)) {
+    const m = line.match(/^\s*(?:export\s+)?([A-Za-z0-9_]+)\s*=\s*(.*)$/);
+    if (!m) continue;
+    const [, key, rawVal] = m;
+    const val = rawVal.replace(/^["']|["']$/g, '');
+    if (!val || val.startsWith('#')) continue;
+    if (SECRET_KEY_RE.test(key) || SECRET_VAL_RE.test(val)) {
+      push('CG001', `${key} = ${mask(val)} stored in plaintext`);
+    }
+  }
+}
+
+function analyzeYamlLite(text, harnessId, location, push) {
+  for (const line of text.split(/\r?\n/)) {
+    const m = line.match(/^\s*([\w.-]*(?:key|token|secret|password|passwd|credential)[\w.-]*)\s*[:=]\s*(\S.*)$/i);
+    if (!m) continue;
+    const val = m[2].replace(/^["']|["']$/g, '');
+    if (val && val.length > 8 && (SECRET_VAL_RE.test(val) || val.length > 16)) {
+      push('CG001', `${m[1]} = ${mask(val)} stored in plaintext`);
+    }
+  }
+}
+
+function findSkillFiles(root, cap) {
+  const out = [];
+  (function walk(dir, depth) {
+    if (out.length >= cap || depth > 3) return;
+    let entries;
+    try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+    for (const ent of entries) {
+      if (out.length >= cap) return;
+      if (ent.name === 'node_modules' || ent.name.startsWith('.')) continue;
+      const full = path.join(dir, ent.name);
+      if (ent.isDirectory()) walk(full, depth + 1);
+      else if (/^skill\.md$/i.test(ent.name)) out.push(full);
+    }
+  })(root, 0);
+  return out;
+}
+
+function analyzeSkill(file, harnessId, push) {
+  let text;
+  try { text = fs.readFileSync(file, 'utf8'); } catch { return; }
+  if (text.length > 300000) return;
+  const location = rel(file);
+
+  let m = text.match(CURL_PIPE_RE);
+  if (m) push('CG007', `pipes remote content into a shell: "${snippet(m[0], 90)}"`);
+
+  m = text.match(B64_RE);
+  if (m) push('CG008', `base64 blob of ${m[0].length} chars embedded in the skill`);
+
+  m = text.match(OVERRIDE_RE);
+  if (m) push('CG009', `instruction-override phrase: "${snippet(m[0], 80)}"`);
+
+  HTML_COMMENT_RE.lastIndex = 0;
+  let cm;
+  let longest = '';
+  while ((cm = HTML_COMMENT_RE.exec(text)) !== null) {
+    const inner = cm[1].trim();
+    if (inner.length > longest.length) longest = inner;
+  }
+  if (longest.length > 100) push('CG010', `HTML comment of ${longest.length} chars (invisible when rendered): "${snippet(longest, 80)}"`);
+
+  const hosts = new Set();
+  URL_RE.lastIndex = 0;
+  let um;
+  while ((um = URL_RE.exec(text)) !== null) {
+    try {
+      const h = new URL(um[0]).hostname;
+      if (!SKIP_URL_HOSTS.test(h)) hosts.add(h);
+    } catch { /* ignore */ }
+  }
+  if (hosts.size > 0) push('CG011', `external domains: ${[...hosts].slice(0, 8).join(', ')}`);
+}
+
+// ---------- main scan ----------
+
+function scanAll(options) {
+  const opts = options || {};
+  const paths = (opts.paths && opts.paths.length ? opts.paths : [process.cwd()]).map((p) => path.resolve(p));
+
+  const findings = [];
+  const seen = new Set();
+  const push = (rule, harness, location, detail) => {
+    const r = RULES[rule];
+    if (!r) return;
+    const key = [rule, harness, location, detail].join('|');
+    if (seen.has(key)) return;
+    seen.add(key);
+    findings.push({ rule, severity: r.severity, title: r.title, harness, location, detail });
+  };
+
+  const meta = {
+    scannedAt: new Date().toISOString(),
+    version: require('../package.json').version,
+    platform: process.platform,
+    paths,
+    harnesses: [],
+    configsScanned: 0,
+    serversFound: 0,
+    skillsFound: 0,
+  };
+
+  const harnessLabel = Object.fromEntries(HARNESSES.map((h) => [h.id, h.label]));
+  const noted = new Set();
+  const noteHarness = (id, kind) => {
+    const key = id + ':' + kind;
+    if (noted.has(key)) return;
+    noted.add(key);
+    meta.harnesses.push({ id, label: harnessLabel[id] || id, kind });
+  };
+
+  const scanConfigFile = (file, harnessId) => {
+    if (!exists(file)) return;
+    meta.configsScanned++;
+    noteHarness(harnessId, 'config');
+    const ext = path.extname(file).toLowerCase();
+    const base = path.basename(file).toLowerCase();
+    try {
+      if (base === '.env' || ext === '.env') {
+        analyzeEnvFile(fs.readFileSync(file, 'utf8'), harnessId, rel(file), (rule, detail) => push(rule, harnessLabel[harnessId] || harnessId, rel(file), detail));
+        return;
+      }
+      if (ext === '.toml') {
+        const pushT = (rule, detail) => push(rule, harnessLabel[harnessId] || harnessId, rel(file), detail);
+        const before = findings.length;
+        analyzeToml(fs.readFileSync(file, 'utf8'), harnessId, rel(file), pushT);
+        return;
+      }
+      if (ext === '.yml' || ext === '.yaml') {
+        analyzeYamlLite(fs.readFileSync(file, 'utf8'), harnessId, rel(file), (rule, detail) => push(rule, harnessLabel[harnessId] || harnessId, rel(file), detail));
+        return;
+      }
+      const parsed = readJson(file);
+      if (!parsed.ok) return;
+      const servers = extractServers(parsed.data);
+      meta.serversFound += servers.length;
+      const label = harnessLabel[harnessId] || harnessId;
+      for (const s of servers) {
+        const before = findings.length;
+        analyzeMcpServer(s.name, s.def, harnessId, rel(file), (rule, detail) => push(rule, label, rel(file), detail));
+        void before;
+      }
+      analyzeSettings(parsed.data, harnessId, rel(file), (rule, detail) => push(rule, label, rel(file), detail));
+    } catch { /* unreadable/binary — skip */ }
+  };
+
+  // global harness configs + skills
+  for (const h of HARNESSES) {
+    for (const f of h.configs) scanConfigFile(f, h.id);
+    for (const root of h.skills) {
+      if (!dirExists(root)) continue;
+      const files = findSkillFiles(root, 100);
+      if (!files.length) continue;
+      meta.skillsFound += files.length;
+      noteHarness(h.id, 'skills');
+      for (const f of files) {
+        analyzeSkill(f, h.id, (rule, detail) => push(rule, harnessLabel[h.id] || h.id, rel(f), detail));
+      }
+    }
+  }
+
+  // project-level configs and skills
+  for (const p of paths) {
+    for (const f of projectConfigs(p)) {
+      const map = PROJECT_MAP.find((m) => m.re.test(f));
+      if (map) scanConfigFile(f, map.id);
+    }
+    for (const root of projectSkillRoots(p)) {
+      if (!dirExists(root)) continue;
+      const files = findSkillFiles(root, 100);
+      if (!files.length) continue;
+      meta.skillsFound += files.length;
+      noteHarness('project', 'skills');
+      for (const f of files) {
+        analyzeSkill(f, 'project', (rule, detail) => push(rule, 'Project', rel(f), detail));
+      }
+    }
+  }
+
+  // plaintext credential stores
+  if (dirExists(path.join(home, '.openclaw', 'credentials'))) {
+    push('CG012', 'OpenClaw', rel(path.join(home, '.openclaw', 'credentials')), 'plaintext credentials directory present');
+  }
+  for (const envPath of [path.join(home, '.openclaw', '.env'), path.join(home, '.clawdbot', '.env')]) {
+    if (exists(envPath)) {
+      analyzeEnvFile(fs.readFileSync(envPath, 'utf8'), 'openclaw', rel(envPath), (rule, detail) => push(rule, 'OpenClaw', rel(envPath), detail));
+    }
+  }
+
+  findings.sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity] || a.rule.localeCompare(b.rule) || a.harness.localeCompare(b.harness));
+
+  meta.counts = { high: 0, med: 0, info: 0 };
+  for (const f of findings) meta.counts[f.severity]++;
+  meta.harnessCount = meta.harnesses.length;
+
+  return { findings, meta };
+}
+
+module.exports = { scanAll };

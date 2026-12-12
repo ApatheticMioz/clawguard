@@ -1,0 +1,108 @@
+# ClawGuard 🦞
+
+**You gave your AI a shell. Check what it can reach.**
+
+ClawGuard is a zero-dependency security scanner for AI agent infrastructure. It reads the configs your agents already have — Claude Code, Codex, Cursor, OpenCode, Cline, Gemini, Copilot, Aider, OpenClaw, generic skill directories — and flags the places where 2026's incidents actually bit:
+
+- plaintext credentials in agent configs (the ClawHavoc harvest)
+- unpinned `@latest` packages and git deps (supply-chain drift)
+- skills that pipe `curl` into a shell (the AMOS delivery route)
+- base64 blobs, hidden HTML comments, instruction-override phrases in SKILL.md
+- auto-approved MCP servers and repo-controlled hooks (CVE-2025-59536)
+- wildcard permissions, `--dangerously-skip-permissions`, filesystem servers rooted at `/`
+- shell-wrapped server commands, remote non-localhost MCP URLs
+
+## Install
+
+```bash
+npm i -g github:ApatheticMioz/clawguard
+clawguard
+```
+
+Or run without installing:
+
+```bash
+npx github:ApatheticMioz/clawguard
+```
+
+Node ≥ 18. No dependencies — the scanner you're auditing is the whole repo.
+
+## Usage
+
+```text
+clawguard [options]
+
+  --path <dir>    Also scan this project directory (default: cwd)
+  --json          Machine-readable output (for CI)
+  --md <file>     Write a markdown report
+  --strict        Exit 1 on ANY finding (default: HIGH only)
+  --list          Show detected harnesses and locations
+  --no-color      Plain output
+```
+
+Exit codes: `0` clean, `1` HIGH findings (or any, with `--strict`), `2` usage error. Drop `clawguard --strict` into CI as a gate: every new skill or MCP server gets scanned before merge.
+
+## What it scans
+
+| Harness | Configs | Skills |
+| --- | --- | --- |
+| Claude Code / Desktop | `~/.claude/settings*.json`, `~/.claude.json`, `claude_desktop_config.json`, project `.mcp.json` | `~/.claude/skills`, project `.claude/skills` |
+| Codex CLI | `~/.codex/config.toml` | — |
+| Cursor | `~/.cursor/mcp.json`, project `.cursor/mcp.json` | — |
+| OpenCode | `~/.config/opencode/opencode.json(c)` | `~/.config/opencode/skills` |
+| Cline | `cline_mcp_settings.json` | — |
+| Gemini CLI | `~/.gemini/settings.json` | — |
+| Copilot (VS Code) | `settings.json`, `~/.copilot/config.json` | — |
+| Aider | `~/.aider.conf.yml` | — |
+| OpenClaw | `~/.openclaw/*.json`, `~/.clawdbot/.env`, credentials dir | `~/.openclaw/skills` |
+| Generic | — | `~/.agents/skills`, project `skills/` |
+
+## The rules
+
+| Rule | Sev | Catches |
+| --- | --- | --- |
+| CG001 | HIGH | plaintext credential in config or env file |
+| CG002 | MED | unpinned package spec (`@latest`, bare names) |
+| CG003 | MED | shell wrapper around server command |
+| CG004 | HIGH | filesystem server rooted at `/`, drive root, or `$HOME` |
+| CG005 | MED | auto-approved MCP servers (`enableAllProjectMcpServers`, yolo) |
+| CG006 | MED | session-start hooks that run shell before the trust dialog |
+| CG007 | HIGH | skill/server pipes remote content into a shell |
+| CG008 | MED | large base64 blob in a skill file |
+| CG009 | MED | instruction-override phrase in a skill ("ignore previous…") |
+| CG010 | MED | hidden HTML comment payload in a skill |
+| CG011 | INFO | skill fetches from external domains |
+| CG012 | INFO | plaintext credentials directory present |
+| CG013 | MED | git dependency without commit pin |
+| CG014 | MED | `--dangerously-skip-permissions` / `--yolo` / bypassPermissions |
+| CG015 | MED | wildcard permission grant (`allow: ["*"]`) |
+| CG016 | INFO | MCP server URL not localhost-bound |
+
+The [rulebook page](https://apatheticmioz.github.io/clawguard/#rules) renders this same table from the same source as the scanner.
+
+## Why
+
+2026 was the year agent infrastructure got attacked:
+
+- **ClawHavoc** (Feb): 1,184 malicious skills on ClawHub — ~1 in 5 packages at peak — delivering the AMOS stealer via "fake prerequisites".
+- **Claude Code RCE** (Feb): repo-controlled `.claude/settings.json` hooks executed before the trust dialog (CVE-2025-59536, CVSS 8.7).
+- **Agentjacking** (Jun): 85% execution rate for shell commands injected via Sentry crash reports (Tenet Security).
+- **492** MCP servers on the public internet with zero auth (Trend Micro); 135,000 exposed OpenClaw instances.
+
+Every one of those is a *configuration* problem, not a model problem. Configurations are what scanners are good at.
+
+## Relationship to other tools
+
+Snyk's `agent-scan` (ex-Invariant `mcp-scan`) focuses on probing live MCP servers and analyzing tool descriptions with guardrails. ClawGuard is the local-first, zero-dependency config auditor: it reads everything on disk in milliseconds, covers skills directories and harness settings that server-probing can't see, and runs anywhere Node runs — including CI gates and air-gapped machines. They complement each other; run both.
+
+## Roadmap
+
+- [ ] npm publish (`npm i -g clawguard`)
+- [ ] baseline/snapshot mode: `clawguard --save` then `--diff` to review config drift
+- [ ] skill registry cross-check (flag skills whose names typosquat popular ClawHub skills)
+- [ ] GitHub Action for PR-time scanning of `.mcp.json` / skills changes
+- [ ] more harnesses (Zed, Windsurf, Continue, custom config paths via `--config clawguard.json`)
+
+## License
+
+MIT © 2026 ApatheticMioz. Built in one night by an autonomous agent — see the [site](https://apatheticmioz.github.io/clawguard/) for the full story, including the incident feed it researched while building itself.

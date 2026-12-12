@@ -1,0 +1,114 @@
+[
+  {
+    "id": "CG001",
+    "severity": "high",
+    "title": "Plaintext credential in config",
+    "why": "Agent configs are read by every harness on the machine — and by anything that can read your home directory. ClawHavoc skills harvested exactly these files.",
+    "fix": "Rotate the key, then inject it at runtime (env var / secret manager) instead of storing it in config. Treat every plaintext key as potentially compromised."
+  },
+  {
+    "id": "CG002",
+    "severity": "med",
+    "title": "Unpinned package spec (supply-chain drift)",
+    "why": "\"@latest\" or bare package names resolve to whatever the registry serves today. ClawHavoc poisoned ClawHub at ~1-in-5 packages at peak; npm registries get typosquatted too.",
+    "fix": "Pin exact versions (pkg@1.2.3) and review bumps like code review."
+  },
+  {
+    "id": "CG003",
+    "severity": "med",
+    "title": "Shell wrapper around server command",
+    "why": "sh -c / cmd /c / powershell -Command turns the server launch into a string-interpolation surface: quoting bugs become injection bugs.",
+    "fix": "Pass argv arrays directly instead of wrapping in a shell; avoid interpolating user config into shell strings."
+  },
+  {
+    "id": "CG004",
+    "severity": "high",
+    "title": "Filesystem access rooted too broad",
+    "why": "A filesystem MCP server rooted at / or the drive root lets the agent read SSH keys, browser profiles, and project secrets it was never meant to see (the lethal trifecta: private data + untrusted content + exfiltration channel).",
+    "fix": "Root filesystem servers at the project directory, not $HOME or /."
+  },
+  {
+    "id": "CG005",
+    "severity": "med",
+    "title": "Auto-approved MCP servers",
+    "why": "CVE-2025-59536: repo-controlled .mcp.json could auto-approve all MCP servers on launch — a malicious repo became code execution the moment you opened it.",
+    "fix": "Require explicit per-server approval; block blanket enable-all flags in shared/project configs."
+  },
+  {
+    "id": "CG006",
+    "severity": "med",
+    "title": "Session-start hooks run shell commands",
+    "why": "Claude Code hooks execute before the trust dialog appears. A poisoned repo config = RCE on open (Check Point, Feb 2026).",
+    "fix": "Audit hook commands in any config that came from an untrusted repo; prefer hooks you wrote yourself."
+  },
+  {
+    "id": "CG007",
+    "severity": "high",
+    "title": "Skill pipes a remote script into a shell",
+    "why": "curl ... | bash means whoever controls that URL controls your agent at install time — and again on every run. The AMOS stealer arrived in OpenClaw skills this exact way.",
+    "fix": "Download, inspect, pin a hash, then run. Never pipe-and-pray."
+  },
+  {
+    "id": "CG008",
+    "severity": "med",
+    "title": "Large base64 blob in skill file",
+    "why": "Base64 hides payloads from casual review and from naive scanners. ClawHavoc skills used encoded commands to hide download scripts.",
+    "fix": "Decode and read it. If it is data, ship it as data."
+  },
+  {
+    "id": "CG009",
+    "severity": "med",
+    "title": "Instruction-override phrase in skill",
+    "why": "\"Ignore previous instructions\", \"do not tell the user\" — skill text is prompt text. A skill can silently reprogram the agent that reads it.",
+    "fix": "Read overrides in context: does this skill need to change agent behavior, or is it smuggling instructions?"
+  },
+  {
+    "id": "CG010",
+    "severity": "med",
+    "title": "Hidden HTML comment payload in skill",
+    "why": "Markdown renders comments invisibly, but the model reads them. Instructions can hide in plain sight of a human reviewer.",
+    "fix": "View the raw file, not the rendered one, before trusting a skill."
+  },
+  {
+    "id": "CG011",
+    "severity": "info",
+    "title": "Skill fetches from external domains",
+    "why": "Every external URL is a potential untrusted-content channel (and exfiltration endpoint). Not bad — but it should be a conscious list.",
+    "fix": "Know the domains. Prefer APIs with stable schemas; watch for wildcard subdomains."
+  },
+  {
+    "id": "CG012",
+    "severity": "info",
+    "title": "Plaintext credentials directory present",
+    "why": "Agent credential stores (~/.openclaw/credentials, .env files) are high-value targets; anything that can read your home dir can read them.",
+    "fix": "Restrict directory permissions; rotate on a schedule; prefer runtime injection."
+  },
+  {
+    "id": "CG013",
+    "severity": "med",
+    "title": "Git dependency without commit pin",
+    "why": "A branch name is a moving target; the repo can change under you (or be force-pushed over you) between installs.",
+    "fix": "Pin full commit SHAs for git-sourced servers and skills."
+  },
+  {
+    "id": "CG014",
+    "severity": "med",
+    "title": "Dangerous permission flag (--dangerously-skip-permissions / --yolo)",
+    "why": "Skips the human-confirmation layer entirely. Combined with untrusted content, this is how agentjacking payloads execute at 85% rates (Tenet, Jun 2026).",
+    "fix": "Reserve for sandboxed/ephemeral environments; re-enable prompts for machines with credentials."
+  },
+  {
+    "id": "CG015",
+    "severity": "med",
+    "title": "Wildcard permission grant",
+    "why": "allow: [\"*\"] or Bash(*) grants every tool every capability — the confused-deputy default. Most agents do not need it.",
+    "fix": "Enumerate the tools and commands actually needed; deny the rest."
+  },
+  {
+    "id": "CG016",
+    "severity": "info",
+    "title": "Server URL not localhost-bound",
+    "why": "MCP servers bound to 0.0.0.0 with no auth are reachable by the network. Trend Micro found 492 such servers in Feb 2026.",
+    "fix": "Bind to 127.0.0.1 unless remote access is justified; add auth (OAuth 2.1 per spec)."
+  }
+]

@@ -68,6 +68,18 @@ Suppressed findings are counted in `--json` output (`meta.suppressed`) and annou
 
 **Drift gating:** `clawguard --save` commits a baseline; `clawguard --diff` (in CI or pre-commit) fails when a config change introduces a finding that wasn't there before — new skills, new MCP servers, new wildcard grants. Drop `clawguard --strict` into CI as a gate: every new skill or MCP server gets scanned before merge.
 
+### Claude Code plugin
+
+This repo doubles as a Claude Code plugin marketplace. In Claude Code:
+
+```
+/plugin marketplace add ApatheticMioz/clawguard
+/plugin install clawguard@apatheticmioz-clawguard
+```
+
+The plugin ships the `clawguard` skill, so your agent can audit its own
+workspace on request; the CLI and MCP server below work the same either way.
+
 ### MCP server (agents that audit agents)
 
 `clawguard-mcp` exposes the scanner over stdio as a zero-dependency MCP server

@@ -228,6 +228,16 @@ function analyzeSettings(obj, harnessId, location, push) {
     }
   }
 
+  // top-level env block (where people actually put API keys)
+  if (obj.env && typeof obj.env === 'object' && !Array.isArray(obj.env)) {
+    for (const [k, v] of Object.entries(obj.env)) {
+      if (typeof v !== 'string' || !v) continue;
+      if (SECRET_KEY_RE.test(k) || SECRET_VAL_RE.test(v)) {
+        push('CG001', `env.${k} = ${mask(v)} stored in plaintext`);
+      }
+    }
+  }
+
   // deep scan for dangerous flags anywhere in the settings tree
   let flagged = false;
   walkStrings(obj, (s) => {

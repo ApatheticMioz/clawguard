@@ -112,6 +112,19 @@ for (const id of covered) {
 const cleanFindings = result.findings.filter((f) => f.location.includes('fine-skill'));
 assert.ok(!cleanFindings.some((f) => f.rule === 'CG007'), 'clean skill should not trigger CG007');
 
+// top-level env block in harness settings must be scanned for plaintext secrets
+const envTmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cg-env-'));
+fs.mkdirSync(path.join(envTmp, '.claude'), { recursive: true });
+fs.writeFileSync(
+  path.join(envTmp, '.claude', 'settings.json'),
+  JSON.stringify({ env: { OPENAI_API_KEY: 'sk-proj-abc123def456' }, permissions: { allow: ['Bash(*)'] } })
+);
+const envResult = scanAll({ paths: [envTmp] });
+assert.ok(
+  envResult.findings.some((f) => f.rule === 'CG001' && JSON.stringify(f).includes('OPENAI_API_KEY')),
+  'top-level env block must trigger CG001 on the planted key'
+);
+
 // markdown + json renderers must not throw
 const { renderTerminal, renderJson, renderMarkdown } = require('../src/render');
 assert.ok(renderTerminal(result, { color: false }).includes('clawguard'));

@@ -530,7 +530,10 @@ function scanHistory(options) {
         }
       }
       cfg = [...names];
-    } catch { cfg = []; }
+    } catch (e) {
+      findings.push(mkHistory('git history unavailable for ' + repo + ': ' + String(e.message || e).slice(0, 80), 'info'));
+      continue;
+    }
     if (!cfg.length) continue;
     let log = '';
     try {

@@ -2,10 +2,20 @@
 # ClawGuard GitHub Action entrypoint.
 # Single scan: writes the markdown report + terminal output into the job summary,
 # then exits with the scanner's own exit code (0 clean / 1 HIGH / 3 drift).
-PATH_SCAN="${INPUT_PATH:-$GITHUB_WORKSPACE}"
+PATH_SCAN="${INPUT_PATH:-.}"
+case "$PATH_SCAN" in
+  /*) ;;
+  *) PATH_SCAN="$GITHUB_WORKSPACE/$PATH_SCAN" ;;
+esac
 STRICT="${INPUT_STRICT:-false}"
-FAIL_ON="${INPUT_FAIL_ON:-}"
+# GitHub preserves hyphens in INPUT_* names (INPUT_FAIL-ON), so read both spellings.
+FAIL_ON="$(printenv 'INPUT_FAIL-ON' 2>/dev/null)"
+[ -z "$FAIL_ON" ] && FAIL_ON="$(printenv 'INPUT_FAIL_ON' 2>/dev/null)"
 HISTORY="${INPUT_HISTORY:-false}"
+
+# containers run as root while checkouts belong to the runner uid: git would
+# refuse every repo with "dubious ownership" and --history would silently empty
+git config --global --add safe.directory '*' 2>/dev/null || true
 
 cd "$(dirname "$0")"
 

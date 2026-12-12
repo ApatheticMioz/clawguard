@@ -10,6 +10,14 @@ inputs:
     description: 'Fail on ANY finding (not just HIGH)'
     required: false
     default: 'false'
+  fail-on:
+    description: 'Fail at or above severity: high|med|info|none'
+    required: false
+    default: ''
+  history:
+    description: 'Also audit git history of committed agent configs (CG020)'
+    required: false
+    default: 'false'
 runs:
   using: 'docker'
   image: 'Dockerfile'

@@ -59,14 +59,27 @@ function probeOne(server, timeoutMs) {
     req({ jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} }),
   ].join('\n') + '\n';
   try {
-    const res = spawnSync(server.command, server.args, {
+    const opts2 = {
       input,
       encoding: 'utf8',
       timeout: timeoutMs || 8000,
       maxBuffer: 8 * 1024 * 1024,
       env: Object.assign({}, process.env, server.env || {}),
       shell: false,
-    });
+    };
+    let res = spawnSync(server.command, server.args, opts2);
+    if (res.error && res.error.code === 'ENOENT' && process.platform === 'win32') {
+      res = spawnSync(server.command + '.cmd', server.args, opts2);
+    }
+    if (res.error && res.error.code === 'EINVAL' && process.platform === 'win32') {
+      const ow = process.emitWarning;
+      process.emitWarning = () => {};
+      try {
+        res = spawnSync(server.command, server.args, Object.assign({}, opts2, { shell: true }));
+      } finally {
+        process.emitWarning = ow;
+      }
+    }
     if (res.error) return { ok: false, why: String(res.error.message || res.error) };
     if (!res.stdout) return { ok: false, why: 'no stdout' };
     let tools = null;

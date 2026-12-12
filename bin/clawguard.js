@@ -100,6 +100,15 @@ function main() {
 
   const result = scanAll({ paths: opts.paths });
 
+  if (opts.failOn && !['high', 'med', 'info', 'none'].includes(opts.failOn)) {
+    process.stderr.write(`clawguard: --fail-on expects high|med|info|none, got "${opts.failOn}"\n`);
+    process.exit(2);
+  }
+  if (opts.base && !opts.history) {
+    process.stderr.write('clawguard: --base only applies with --history\n');
+    process.exit(2);
+  }
+
   if (opts.history) {
     const { scanHistory } = require('../src/scan');
     result.findings = result.findings.concat(scanHistory({ paths: opts.paths, base: opts.base }));
@@ -110,7 +119,10 @@ function main() {
     result.findings = result.findings.concat(probe({ paths: opts.paths }));
   }
 
-  // suppressions: acknowledge known findings instead of drowning in them
+  // suppressions: acknowledge known findings instead of drowning in them.
+  // Baselines (--save) record PRE-suppression findings so narrowing the ignore
+  // file later does not masquerade as new drift.
+  const preSuppression = result.findings;
   const supFile = opts.ignore || (require('fs').existsSync('.clawguardignore') ? '.clawguardignore' : null);
   if (supFile) {
     const { loadSuppressions, applySuppressions } = require('../src/suppress');
@@ -136,7 +148,7 @@ function main() {
     const baseline = {
       savedAt: new Date().toISOString(),
       version: result.meta.version,
-      findings: result.findings.map((f) => ({
+      findings: preSuppression.map((f) => ({
         rule: f.rule,
         harness: f.harness,
         location: f.location,

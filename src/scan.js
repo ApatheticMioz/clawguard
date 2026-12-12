@@ -487,8 +487,8 @@ function scanAll(options) {
 // ---- git-history audit (CG020) -------------------------------------------
 // Competitors scan current state; the incidents that matter (DPRK settings.json
 // backdoor, reverted hooks) live in history. This replays committed config
-// changes and flags risk tokens introduced in ANY commit.
-const HISTORY_CONFIG_PATHS = ['.claude/settings.json', '.claude/settings.local.json', '.mcp.json'];
+// changes and flags risk tokens introduced in ANY commit. Config discovery is
+// git-wide (monorepos, and configs deleted from HEAD are still audited).
 const HISTORY_TOKENS = [
   ['curl-pipe shell', CURL_PIPE_RE],
   ['plaintext http:// url', /(^|[^.\w])http:\/\/[^\s"']+/i],
@@ -520,7 +520,17 @@ function scanHistory(options) {
     let repo = null;
     try { repo = findGitRoot(root); } catch { /* ignore */ }
     if (!repo) continue;
-    const cfg = HISTORY_CONFIG_PATHS.filter((p) => { try { return fs.existsSync(path.join(repo, p)); } catch { return false; } });
+    let cfg = [];
+    try {
+      const names = new Set();
+      for (const out of [git(repo, ['ls-files']), git(repo, ['log', '--format=', '--name-only', '-n', '200'])]) {
+        for (const p of out.split('\n')) {
+          const t = p.trim();
+          if (/(^|\/)\.claude\/settings(\.local)?\.json$/.test(t) || /(^|\/)\.mcp\.json$/.test(t)) names.add(t);
+        }
+      }
+      cfg = [...names];
+    } catch { cfg = []; }
     if (!cfg.length) continue;
     let log = '';
     try {

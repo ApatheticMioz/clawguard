@@ -182,6 +182,9 @@ function analyzeMcpServer(name, def, harnessId, location, push) {
 
   if (def.url && typeof def.url === 'string' && !/localhost|127\.0\.0\.1|\[::1\]/i.test(def.url)) {
     push('CG016', `remote server URL: ${snippet(def.url, 80)}`);
+    if (/^http:\/\//i.test(def.url)) {
+      push('CG019', `remote server over plaintext HTTP (no TLS): ${snippet(def.url, 80)}`);
+    }
   }
 
   checkEnvSecrets(def, push);

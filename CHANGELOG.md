@@ -25,6 +25,8 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- CG019: remote MCP server over plaintext HTTP flagged.
+
 ## [0.4.0] - 2026-12-12
 
 - 18 rules (CG001-CG018), incl. unpinned-package and executable-sibling skill checks.

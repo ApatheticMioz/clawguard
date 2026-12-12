@@ -133,6 +133,7 @@ To upload findings to GitHub code scanning:
 | CG016 | INFO | MCP server URL not localhost-bound |
 | CG017 | MED | skill shells out to an unpinned package (npx/uvx/bunx) |
 | CG018 | MED | skill directory ships an executable (.sh/.exe/etc) |
+| CG019 | MED | remote MCP server over plaintext HTTP |
 
 The [rulebook page](https://apatheticmioz.github.io/clawguard/#rules) renders this same table from the same source as the scanner.
 

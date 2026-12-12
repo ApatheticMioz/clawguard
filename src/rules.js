@@ -114,6 +114,12 @@ const RULES = {
     why: 'A SKILL.md is data; a sibling .sh/.exe is code the agent runs with no registry review step. ClawHavoc droppers hid next to benign docs.',
     fix: 'Read the sibling script before trusting the skill; prefer single-file skills, or pin and hash the binary.',
   },
+  CG019: {
+    severity: 'med',
+    title: 'Remote MCP server over plaintext HTTP',
+    why: 'A remote server reached over http:// ships tokens and tool output in the clear; on shared or untrusted networks that is a sniffable session. TLS costs nothing here.',
+    fix: 'Serve the remote over https:// (or tunnel it), and re-check consent fingerprints on every launch.',
+  },
 };
 
 const SEVERITY_ORDER = { high: 0, med: 1, info: 2 };

@@ -1,7 +1,7 @@
 {
-  "$schema": "https://registry.modelcontextprotocol.io/schemas/v0.1/server.json",
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.apatheticmioz/clawguard",
-  "description": "Security scanner for AI agent harnesses, MCP servers, and skills. You gave your AI a shell - check what it can reach. Zero dependencies.",
+  "description": "Zero-dependency security scanner for AI agent configs, MCP servers, and skills.",
   "version": "0.3.0",
   "repository": {
     "url": "https://github.com/ApatheticMioz/clawguard",
@@ -35,6 +35,5 @@
         }
       }
     }
-  ],
-  "_note": "Draft for the official MCP registry. npm identifier pending: plain 'clawguard' on npm is an unrelated project; will publish as @apatheticmioz/clawguard or clawguard-scan once an npm account exists."
+  ]
 }

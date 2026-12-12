@@ -96,6 +96,18 @@ for (const rule of expected) {
   assert.ok(fired.has(rule), `expected rule ${rule} to fire`);
 }
 
+// coverage guard: every defined rule is verified either by the fixture sweep
+// or by a dedicated test; every verified rule exists in the registry
+const { RULES } = require('../src/rules.js');
+const dedicated = ['CG020', 'CG021'];
+const covered = new Set([...expected, ...dedicated]);
+for (const id of Object.keys(RULES)) {
+  assert.ok(covered.has(id), `rule ${id} has no test coverage`);
+}
+for (const id of covered) {
+  assert.ok(RULES[id], `test expects unknown rule ${id}`);
+}
+
 // the clean skill should not produce a curl-pipe finding
 const cleanFindings = result.findings.filter((f) => f.location.includes('fine-skill'));
 assert.ok(!cleanFindings.some((f) => f.rule === 'CG007'), 'clean skill should not trigger CG007');

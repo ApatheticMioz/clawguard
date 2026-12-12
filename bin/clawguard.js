@@ -42,6 +42,7 @@ function parseArgs(argv) {
     help: false,
     version: false,
     save: false,
+    sarif: false,
     diff: null,
   };
   for (let i = 0; i < argv.length; i++) {
@@ -53,6 +54,7 @@ function parseArgs(argv) {
     else if (a === '--help' || a === '-h') opts.help = true;
     else if (a === '--version' || a === '-V') opts.version = true;
     else if (a === '--save') opts.save = true;
+    else if (a === '--sarif') opts.sarif = true;
     else if (a === '--md') opts.md = argv[++i] || 'clawguard-report.md';
     else if (a === '--diff') opts.diff = argv[++i] || '.clawguard-baseline.json';
     else if (a === '--path') opts.paths.push(argv[++i] || process.cwd());
@@ -81,6 +83,12 @@ function main() {
   }
 
   const result = scanAll({ paths: opts.paths });
+
+  if (opts.sarif) {
+    const { renderSarif } = require('../src/render');
+    process.stdout.write(JSON.stringify(renderSarif(result), null, 2) + '\n');
+    process.exit(0);
+  }
 
   if (opts.save) {
     const fs = require('fs');

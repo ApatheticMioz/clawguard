@@ -83,6 +83,13 @@ assert.strictEqual(windsurf.length, 1, 'windsurf mcpServers shape');
 const nested = extractServers({ a: { b: { servers: { one: { command: 'x' } } } } });
 assert.strictEqual(nested.length, 1, 'nested servers key');
 
+// SARIF output for GitHub code scanning
+const { renderSarif } = require('../src/render');
+const sarif = renderSarif(result);
+assert.strictEqual(sarif.version, '2.1.0');
+assert.strictEqual(sarif.runs[0].results.length, result.findings.length);
+assert.ok(sarif.runs[0].tool.driver.rules.length >= 17);
+
 fs.rmSync(tmp, { recursive: true, force: true });
 
 console.log(`ok — ${expected.length} rules verified, renderers healthy, ${result.findings.length} findings on fixtures`);

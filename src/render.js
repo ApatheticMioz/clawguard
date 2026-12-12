@@ -109,4 +109,42 @@ function renderMarkdown(result) {
   return L.join('\n');
 }
 
-module.exports = { renderTerminal, renderJson, renderMarkdown };
+function renderSarif(result) {
+  const sevToLevel = { high: 'error', med: 'warning', info: 'note' };
+  const rules = Object.entries(RULES).map(([id, r]) => ({
+    id,
+    name: id,
+    shortDescription: { text: r.title },
+    fullDescription: { text: r.why },
+    helpUri: 'https://apatheticmioz.github.io/clawguard/#rules',
+    defaultConfiguration: { level: sevToLevel[r.severity] },
+  }));
+  const results = result.findings.map((f) => ({
+    ruleId: f.rule,
+    level: sevToLevel[f.severity],
+    message: {
+      text:
+        `${f.title} — ${f.harness} :: ${f.location}` +
+        (f.detail ? ` — ${f.detail}` : ''),
+    },
+    locations: [{ physicalLocation: { artifactLocation: { uri: f.location } } }],
+  }));
+  return {
+    $schema: 'https://json.schemastore.org/sarif-2.1.0.json',
+    version: '2.1.0',
+    runs: [
+      {
+        tool: {
+          driver: {
+            name: 'clawguard',
+            informationUri: 'https://apatheticmioz.github.io/clawguard/',
+            rules,
+          },
+        },
+        results,
+      },
+    ],
+  };
+}
+
+module.exports = { renderTerminal, renderJson, renderMarkdown, renderSarif };

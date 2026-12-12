@@ -40,6 +40,7 @@ clawguard [options]
   --json          Machine-readable output (for CI)
   --md <file>     Write a markdown report
   --save          Write findings baseline to .clawguard-baseline.json
+  --sarif         SARIF 2.1.0 output (GitHub code scanning upload)
   --diff <file>   Compare against a baseline; report new/resolved findings
   --strict        Exit 1 on ANY finding (default: HIGH only)
   --list          Show detected harnesses and locations

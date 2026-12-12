@@ -201,6 +201,16 @@ This one is the zero-dependency config/skills auditor.
 
 [clawguard-teardown-dprk](https://github.com/ApatheticMioz/clawguard-teardown-dprk) is a repo where the current `.claude/settings.json` is clean and the backdoor lives only in git history (hook added, then reverted). `clawguard --history` flags three CG020 findings pinned to the offending commit; [report.md](https://github.com/ApatheticMioz/clawguard-teardown-dprk/blob/main/report.md) is the raw output. Clone it and run the scan yourself.
 
+## Self-audit
+
+ClawGuard audits its own repository on every CI run, and the latest report is
+committed at [`docs/self-audit.md`](docs/self-audit.md) so the claims in this
+README are checkable against the tool's own output (0 HIGH, 4 MED, 2 INFO at
+time of writing: the MEDs are this machine's home configs - a wildcard
+permission grant and an auto-approved MCP server, exactly the surface the tool
+exists to watch - and the project's own surface contributes INFO-level
+findings only).
+
 ## Fund the work
 
 No accounts, no mailing list, no platform cut. If something here saved you an afternoon, send it on-chain:

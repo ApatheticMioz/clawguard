@@ -76,7 +76,7 @@ registry (publishing waits on an npm account; see Roadmap).
 ### GitHub Action
 
 ```yaml
-- uses: ApatheticMioz/clawguard@main
+- uses: ApatheticMioz/clawguard@v0.4.0   # or @v0 for the moving v0 tag
   with:
     path: '.'          # directory to scan (default: workspace)
     strict: 'false'    # 'true' fails on ANY finding, not just HIGH

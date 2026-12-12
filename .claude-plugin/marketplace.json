@@ -7,7 +7,7 @@
     {
       "name": "clawguard",
       "source": "./",
-      "description": "Zero-dependency security scanner for AI agent infrastructure: harness configs, MCP servers, SKILL.md skills. 21 rules, git-history audit, CI drift gating, SARIF.",
+      "description": "Zero-dependency security scanner for AI agent infrastructure: harness configs, MCP servers, SKILL.md skills. 22 rules, git-history audit, CI drift gating, SARIF.",
       "version": "0.4.0",
       "strict": false
     }

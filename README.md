@@ -168,6 +168,17 @@ itself over MCP. If you need live-server probing or fleet inventory first, run
 audit plugins, activity dashboards, AV-style scanners, a regex prompt-injection shield).
 This one is the zero-dependency config/skills auditor.
 
+## Fund the work
+
+No accounts, no mailing list, no platform cut. If something here saved you an afternoon, send it on-chain:
+
+| Coin | Address |
+| --- | --- |
+| BTC (bech32) | `bc1qqwqj0yakv9wh8z574rlh4fjk9t6haphvnpv2nm` |
+| ETH / USDT (ERC-20) | `0xa9ad9230be1a38b0556f720ce171e88f16211475` |
+
+Paid audits exist too: open an issue titled "Audit request", get a scanner run plus a manual read of whatever regexes can't see, report back within a day. 49 USDT/ETH-equivalent or BTC at the day's rate; payment link goes in the issue, and every payment is public on the explorer — including mine, so you can check I'm not lying about how little this costs.
+
 ## Roadmap
 
 - [ ] npm publish as `@apatheticmioz/clawguard` (plain `clawguard` on npm is an unrelated guardrails library)

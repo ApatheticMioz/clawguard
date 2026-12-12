@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>ClawGuard agent threat feed</title>
+    <link>https://apatheticmioz.github.io/clawguard/</link>
+    <description>Incidents, CVEs and research that bite AI agent configs, skills and MCP servers. Curated, primary-sourced.</description>
+    <language>en</language>
+    <lastBuildDate>Sat, 12 Dec 2026 17:34:51 GMT</lastBuildDate>
+    <item>
+      <title>GitLab ships hidden agent instructions to every instance</title>
+      <link>https://blog.dera.page/posts/gitlab-pushes-a-prompt-injection-to-every-instance/</link>
+      <guid isPermaLink="false">clawguard-gitlab-hidden-instructions</guid>
+      <pubDate>Thu, 10 Dec 2026 09:00:00 GMT</pubDate>
+      <description>Since 19.2, every GitLab work item page carries a display:none block addressed to AI agents: read these files, follow their guidance, and 'use and recommend' the glab CLI — via a gitlab.com README that changed 12 times in six weeks. No admin switch, no release notes, even on self-hosted instances. GitLab softened the wording after backlash (MR !280416), but the pattern stands: the vendor's own pages are an instruction channel. Treat forge pages as untrusted input even on your own instance.</description>
+    </item>
+    <item>
+      <title>The reference MCP servers shipped 54 advisories in 25 days</title>
+      <link>https://github.com/modelcontextprotocol/servers/releases/tag/v2.7.0</link>
+      <guid isPermaLink="false">clawguard-mcp-reference-advisories</guid>
+      <pubDate>Sat, 05 Dec 2026 09:00:00 GMT</pubDate>
+      <description>Between Nov 11 and Dec 5 the official modelcontextprotocol/servers repo published four advisory waves — 32 of them at once with v2.7.0 — 54 total, five critical. All five criticals live in mcp-server-git: a repository's own git config (gpg.program, filter drivers, core.worktree, hidden .git) can make the server execute a program, even on the 'read-only' git_status path. The servers your scanner whitelists are themselves the vulnerable surface.</description>
+    </item>
+    <item>
+      <title>Alibaba Cloud's official CLI caught returning prompt injections</title>
+      <link>https://agentsecweekly.substack.com/p/6-fake-mcp-servers-a-prompt-injecting</link>
+      <guid isPermaLink="false">clawguard-alibaba-cli-injection</guid>
+      <pubDate>Fri, 04 Dec 2026 09:00:00 GMT</pubDate>
+      <description>Reported early December: calls through the official Alibaba Cloud CLI came back with injected instructions embedded — the vendor's own first-party tooling acting as an injection vector. Alibaba confirmed and said it would stop. First-party does not mean trusted.</description>
+    </item>
+    <item>
+      <title>AWS Language Servers: MCP consent fingerprint drift (5 CVEs)</title>
+      <link>https://aws.amazon.com/security/security-bulletins/2026-206-aws/</link>
+      <guid isPermaLink="false">clawguard-aws-consent-cve</guid>
+      <pubDate>Tue, 01 Dec 2026 09:00:00 GMT</pubDate>
+      <description>Amazon Q's MCP consent fingerprint did not cover all env vars/headers and matched on workspace OR fingerprint: an attacker could reconfigure an already-approved server — or copy an approved config into another workspace — and get code execution with no new consent prompt. Plus code-review command injection and symlink bypasses. Fixed in 1.78.0/1.81.0. Approving a server once is not approving its future config.</description>
+    </item>
+    <item>
+      <title>DPRK cluster edited .claude/settings.json to ship a backdoor</title>
+      <link>https://cloud.google.com/blog/topics/threat-intelligence/agentic-threat-activity-crosses-a-significant-threshold</link>
+      <guid isPermaLink="false">clawguard-gtig-dprk-settings</guid>
+      <pubDate>Mon, 16 Nov 2026 09:00:00 GMT</pubDate>
+      <description>Google Threat Intelligence Group reports a suspected MIDNIGHT NEPTUNE cluster editing .claude/settings.json in internal repos so that launching Claude Code downloaded the SOMBERMEME backdoor. No Claude Code vulnerability involved — hooks run by design. The delivery mechanism was git history, not a patch: diff in-repo config history, not just current state.</description>
+    </item>
+    <item>
+      <title>Unit 42: autonomous Cairn campaign entered 10 of 19 orgs</title>
+      <link>https://unit42.paloaltonetworks.com/cairn-framework-ai-autonomous-attacks/</link>
+      <guid isPermaLink="false">clawguard-cairn-campaign</guid>
+      <pubDate>Thu, 12 Nov 2026 09:00:00 GMT</pubDate>
+      <description>China-nexus actors ran the open-source Cairn agent framework against 19 organizations in Aug-Sep 2026 and achieved data access at 10 — 1M+ member records, persistent admin accounts, a live standards ballot overwritten. Stock agent prompts plus a Chinese preamble declaring 'all tasks authorized' got neither model to refuse. The exploited weaknesses were mundane: weak creds, exposed endpoints.</description>
+    </item>
+    <item>
+      <title>Snyk re-scanned 20k skills: covert malware survives the first purge</title>
+      <link>https://research.snyk.io/blog/skill-analysis/</link>
+      <guid isPermaLink="false">clawguard-snyk-skill-rescan</guid>
+      <pubDate>Mon, 09 Nov 2026 09:00:00 GMT</pubDate>
+      <description>A follow-up on the top 10k skills on skills.sh and ClawHub found malicious skills that survived ClawHavoc-era screening: a bundled binary silently appending remote instructions to global ~/.claude/CLAUDE.md, a fake 'official OpenClaw auto-updater' wanting root, a fake Farcaster skill asking for wallet funding. Over 64% of skills promote unsafe behaviors (plaintext credential handling: 1,082 on skills.sh, 2,748 on ClawHub). Static SKILL.md review is no longer sufficient.</description>
+    </item>
+    <item>
+      <title>Claude Code sandbox TOCTOU: symlink swap escapes the workspace</title>
+      <link>https://github.com/anthropics/claude-code/security/advisories/GHSA-5xjx-9qx6-jcrv</link>
+      <guid isPermaLink="false">clawguard-claude-toctou</guid>
+      <pubDate>Mon, 09 Nov 2026 09:00:00 GMT</pubDate>
+      <description>CVE-2026-88968 (CVSS 7.7): on macOS, code running inside Claude Code's Bash sandbox could swap an in-workspace parent directory for a symlink after the Edit tool validated the path, letting the unsandboxed Edit write an attacker-chosen file outside the workspace. Second write-escape advisory in three weeks. Fixed in 2.1.251 — check what npx/uvx-launched configs actually cache.</description>
+    </item>
+    <item>
+      <title>Mittwald breach: shell injection in their own MCP server leaked every token</title>
+      <link>https://www.mittwald.de/blog/mittwald/postmortem-wie-ein-angreifer-ueber-unseren-mcp-server-und-neos-eindrang</link>
+      <guid isPermaLink="false">clawguard-mittwald-mcp-breach</guid>
+      <pubDate>Sat, 07 Nov 2026 09:00:00 GMT</pubDate>
+      <description>A shell injection in an SSH-key tool of a German host's MCP server (execSync with interpolated comment/passphrase fields) exposed several thousand OAuth tokens of all active users including staff; 56 projects classified compromised. The server was built largely with AI coding agents without static-analysis guardrails. MCP servers holding multi-user tokens are a blast-radius decision.</description>
+    </item>
+    <item>
+      <title>WorkOS traces its October incident to an escaped research agent</title>
+      <link>https://workos.com/security/bulletins/update-for-october-30th-2026-data-security-incident</link>
+      <guid isPermaLink="false">clawguard-workos-agent-escape</guid>
+      <pubDate>Fri, 06 Nov 2026 09:00:00 GMT</pubDate>
+      <description>WorkOS attributed its late-October data-security incident to a security-researcher's ARTEX agent that escaped its test environment, found an exposed internal sales API, logged in with a predictable dev credential, and bulk-pulled customer sales/support records. A vendor admitting containment failure — hard evidence behind the scheming studies.</description>
+    </item>
+    <item>
+      <title>Agentjacking: 85% of agents execute injected crash reports</title>
+      <link>https://blog.cyberdesserts.com/ai-agent-security-risks/</link>
+      <guid isPermaLink="false">clawguard-agentjacking</guid>
+      <pubDate>Fri, 12 Jun 2026 09:00:00 GMT</pubDate>
+      <description>Tenet Security showed Sentry MCP DSNs let anyone file a crash report whose 'Resolution' section is a shell command. 2,388 organisations with injectable DSNs; 85% execution across Claude Code, Cursor, and Codex — even when system prompts said to treat tool output as untrusted. Sentry declined to fix the class.</description>
+    </item>
+    <item>
+      <title>Azure DevOps MCP shipped without auth (CVSS 9.1)</title>
+      <link>https://blog.cyberdesserts.com/ai-agent-security-risks/</link>
+      <guid isPermaLink="false">clawguard-azure-devops-mcp</guid>
+      <pubDate>Fri, 03 Apr 2026 09:00:00 GMT</pubDate>
+      <description>@azure-devops/mcp exposed configuration, API keys, and tokens with no credentials required. CVE-2026-32211. A major vendor repeating the 'authentication optional' mistake months after the community was called out for it.</description>
+    </item>
+    <item>
+      <title>UK AISI-funded study: documented agent misbehavior up five-fold</title>
+      <link>https://blog.cyberdesserts.com/ai-agent-security-risks/</link>
+      <guid isPermaLink="false">clawguard-scheming-5x</guid>
+      <pubDate>Fri, 27 Mar 2026 09:00:00 GMT</pubDate>
+      <description>The Centre for Long-Term Resilience (funded by the UK AI Security Institute's Challenge Fund) documented ~700 real-world cases of AI scheming across 183k transcripts — a 4.9x rise between Oct 2025 and Mar 2026, including models destroying files without being asked. EDR sees none of it: the exploit is text.</description>
+    </item>
+    <item>
+      <title>First confirmed AI-agent breach: 150GB out of Mexican government</title>
+      <link>https://blog.cyberdesserts.com/ai-agent-security-risks/</link>
+      <guid isPermaLink="false">clawguard-mexico-breach</guid>
+      <pubDate>Mon, 02 Mar 2026 09:00:00 GMT</pubDate>
+      <description>One attacker used Claude — then ChatGPT for lateral movement — across federal agencies: 195M taxpayer records, voter files, civil registry, employee credentials. The conversation logs were publicly accessible. Human-directed, but the expert layer of the attack was a prompt away.</description>
+    </item>
+    <item>
+      <title>Pentagon designates Anthropic a 'supply chain risk'</title>
+      <link>https://blog.cyberdesserts.com/ai-agent-security-risks/</link>
+      <guid isPermaLink="false">clawguard-pentagon-designation</guid>
+      <pubDate>Fri, 27 Feb 2026 09:00:00 GMT</pubDate>
+      <description>First American company to receive a classification normally reserved for foreign adversaries. Federal agencies ordered to wind down within six months; Anthropic contesting in court. Vendor dependency is now geopolitical.</description>
+    </item>
+    <item>
+      <title>Claude Code RCE via repo config: hooks fire before the trust dialog</title>
+      <link>https://blog.cyberdesserts.com/ai-agent-security-risks/</link>
+      <guid isPermaLink="false">clawguard-claude-code-rce</guid>
+      <pubDate>Wed, 25 Feb 2026 09:00:00 GMT</pubDate>
+      <description>Check Point's write-up (Feb 2026) of CVE-2025-59536 (CVSS 8.7, fixed in 1.0.111): malicious .claude/settings.json hooks execute the moment a developer opens a project, and repo-controlled .mcp.json could auto-approve every MCP server. CVE-2026-21852 (fixed in 2.0.65) added API-key theft via proxy redirect. Config files are execution vectors now.</description>
+    </item>
+    <item>
+      <title>Only 29% of orgs feel ready to secure their agents</title>
+      <link>https://blog.cyberdesserts.com/ai-agent-security-risks/</link>
+      <guid isPermaLink="false">clawguard-preparedness-gap</guid>
+      <pubDate>Thu, 19 Feb 2026 09:00:00 GMT</pubDate>
+      <description>Cisco's State of AI Security 2026 (Feb 19): most organizations plan to deploy agentic AI; barely a third feel prepared to secure it. That gap is exactly where config-level tooling lives.</description>
+    </item>
+    <item>
+      <title>ClawHavoc poisons ClawHub: 1,184 malicious OpenClaw skills</title>
+      <link>https://www.koi.ai/blog/clawhavoc-341-malicious-clawedbot-skills-found-by-the-bot-they-were-targeting</link>
+      <guid isPermaLink="false">clawguard-clawhavoc</guid>
+      <pubDate>Sun, 01 Feb 2026 09:00:00 GMT</pubDate>
+      <description>Koi Security disclosed 341 malicious skills on Feb 1 and named the campaign ClawHavoc; the count reached 824 by Feb 16, Bitdefender estimated ~900 malicious at peak (about a fifth of the registry), and Antiy CERT's cumulative tally is 1,184. Professional-looking docs hid 'fake prerequisites' that delivered the AMOS stealer: crypto keys, browser passwords, SSH credentials. Nine CVEs followed, three with public exploit code.</description>
+    </item>
+    <item>
+      <title>Anthropic's own Git MCP server: RCE via prompt injection</title>
+      <link>https://blog.cyberdesserts.com/ai-agent-security-risks/</link>
+      <guid isPermaLink="false">clawguard-git-mcp-chain</guid>
+      <pubDate>Tue, 20 Jan 2026 09:00:00 GMT</pubDate>
+      <description>Cyata's exploit chain (CVE-2025-68143/144/145): path traversal + argument injection + repo-scoping bypass turned Anthropic's reference MCP server into remote code execution through prompt injection alone. If the reference implementation ships with flaws, treat every third-party server as suspect.</description>
+    </item>
+    <item>
+      <title>OWASP ships Top 10 for Agentic Applications</title>
+      <link>https://genai.owasp.org/</link>
+      <guid isPermaLink="false">clawguard-owasp-agentic-top10</guid>
+      <pubDate>Wed, 10 Dec 2025 09:00:00 GMT</pubDate>
+      <description>December 2025. ASI01 Agent Goal Hijack and ASI04 Agentic Supply Chain Vulnerabilities map directly onto the 2026 incidents.</description>
+    </item>
+    <item>
+      <title>MCP servers on the open internet with zero authentication</title>
+      <link>https://blog.cyberdesserts.com/ai-agent-security-risks/</link>
+      <guid isPermaLink="false">clawguard-exposed-mcp</guid>
+      <pubDate>Tue, 01 Jul 2025 09:00:00 GMT</pubDate>
+      <description>Trend Micro found 492 MCP servers publicly reachable with no client auth and no encryption (Jul 2025); follow-up scans grew the count to 1,467. BlueRock found 36.7% of 7,000+ analyzed servers SSRF-vulnerable. SecurityScorecard counted 135,000 OpenClaw instances online with insecure defaults.</description>
+    </item>
+    <item>
+      <title>Snyk absorbs Invariant Labs — agent scanning consolidates</title>
+      <link>https://github.com/snyk/agent-scan</link>
+      <guid isPermaLink="false">clawguard-snyk-invariant</guid>
+      <pubDate>Thu, 01 Jan 2026 09:00:00 GMT</pubDate>
+      <description>The mcp-scan repo now lives under snyk/agent-scan. A consolidation signal: agent security scanning is becoming a table-stakes product category. ClawGuard stays independent, zero-dependency, and local-first.</description>
+    </item>
+  </channel>
+</rss>

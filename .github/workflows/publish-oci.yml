@@ -27,8 +27,8 @@ jobs:
         with:
           push: true
           tags: |
-            ghcr.io/${{ github.repository }}:0.3.0
-            ghcr.io/${{ github.repository }}:latest
+            ghcr.io/apatheticmioz/clawguard:0.3.0
+            ghcr.io/apatheticmioz/clawguard:latest
       - name: make package public
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -2,3 +2,5 @@ node_modules/
 *.log
 test-report.md
 .DS_Store*.tgz
+
+*.tgz

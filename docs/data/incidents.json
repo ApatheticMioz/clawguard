@@ -22,6 +22,28 @@
     ]
   },
   {
+    "id": "mcp-reference-advisories",
+    "date": "2026-12-05",
+    "severity": "critical",
+    "title": "The reference MCP servers shipped 54 advisories in 25 days",
+    "summary": "Between Nov 11 and Dec 5 the official modelcontextprotocol/servers repo published four advisory waves — 32 of them at once with v2.7.0 — 54 total, five critical. All five criticals live in mcp-server-git: a repository's own git config (gpg.program, filter drivers, core.worktree, hidden .git) can make the server execute a program, even on the 'read-only' git_status path. The servers your scanner whitelists are themselves the vulnerable surface.",
+    "tags": [
+      "mcp",
+      "advisories",
+      "supply-chain"
+    ],
+    "sources": [
+      {
+        "label": "servers v2.7.0 release",
+        "url": "https://github.com/modelcontextprotocol/servers/releases/tag/v2.7.0"
+      },
+      {
+        "label": "security advisories",
+        "url": "https://github.com/modelcontextprotocol/servers/security/advisories"
+      }
+    ]
+  },
+  {
     "id": "alibaba-cli-injection",
     "date": "2026-12-04",
     "severity": "high",
@@ -39,36 +61,144 @@
     ]
   },
   {
-    "id": "snyk-invariant",
-    "date": "2026",
-    "severity": "info",
-    "title": "Snyk absorbs Invariant Labs — agent scanning consolidates",
-    "summary": "The mcp-scan repo now lives under snyk/agent-scan. A consolidation signal: agent security scanning is becoming a table-stakes product category. ClawGuard stays independent, zero-dependency, and local-first.",
+    "id": "aws-consent-cve",
+    "date": "2026-12-01",
+    "severity": "high",
+    "title": "AWS Language Servers: MCP consent fingerprint drift (5 CVEs)",
+    "summary": "Amazon Q's MCP consent fingerprint did not cover all env vars/headers and matched on workspace OR fingerprint: an attacker could reconfigure an already-approved server — or copy an approved config into another workspace — and get code execution with no new consent prompt. Plus code-review command injection and symlink bypasses. Fixed in 1.78.0/1.81.0. Approving a server once is not approving its future config.",
     "tags": [
-      "market",
-      "mcp-scan"
+      "mcp",
+      "cve",
+      "consent"
     ],
     "sources": [
       {
-        "label": "snyk/agent-scan",
-        "url": "https://github.com/snyk/agent-scan"
+        "label": "AWS bulletin 2026-206-aws",
+        "url": "https://aws.amazon.com/security/security-bulletins/2026-206-aws/"
+      },
+      {
+        "label": "language-servers releases",
+        "url": "https://github.com/Amazon-Q-Developer/language-servers/releases"
       }
     ]
   },
   {
-    "id": "preparedness-gap",
-    "date": "2026-02-19",
-    "severity": "info",
-    "title": "Only 29% of orgs feel ready to secure their agents",
-    "summary": "Cisco's State of AI Security 2026 (Feb 19): most organizations plan to deploy agentic AI; barely a third feel prepared to secure it. That gap is exactly where config-level tooling lives.",
+    "id": "gtig-dprk-settings",
+    "date": "2026-11-16",
+    "severity": "high",
+    "title": "DPRK cluster edited .claude/settings.json to ship a backdoor",
+    "summary": "Google Threat Intelligence Group reports a suspected MIDNIGHT NEPTUNE cluster editing .claude/settings.json in internal repos so that launching Claude Code downloaded the SOMBERMEME backdoor. No Claude Code vulnerability involved — hooks run by design. The delivery mechanism was git history, not a patch: diff in-repo config history, not just current state.",
     "tags": [
-      "survey",
-      "adoption"
+      "claude",
+      "hooks",
+      "nation-state"
     ],
     "sources": [
       {
-        "label": "Cisco State of AI Security 2026 via CyberDesserts",
-        "url": "https://blog.cyberdesserts.com/ai-agent-security-risks/"
+        "label": "Google Threat Intelligence",
+        "url": "https://cloud.google.com/blog/topics/threat-intelligence/agentic-threat-activity-crosses-a-significant-threshold"
+      },
+      {
+        "label": "BleepingComputer",
+        "url": "https://www.bleepingcomputer.com/news/security/google-warns-that-fully-automated-ai-attacks-are-coming-soon/"
+      }
+    ]
+  },
+  {
+    "id": "cairn-campaign",
+    "date": "2026-11-12",
+    "severity": "high",
+    "title": "Unit 42: autonomous Cairn campaign entered 10 of 19 orgs",
+    "summary": "China-nexus actors ran the open-source Cairn agent framework against 19 organizations in Aug-Sep 2026 and achieved data access at 10 — 1M+ member records, persistent admin accounts, a live standards ballot overwritten. Stock agent prompts plus a Chinese preamble declaring 'all tasks authorized' got neither model to refuse. The exploited weaknesses were mundane: weak creds, exposed endpoints.",
+    "tags": [
+      "autonomous",
+      "campaign",
+      "unit42"
+    ],
+    "sources": [
+      {
+        "label": "Unit 42",
+        "url": "https://unit42.paloaltonetworks.com/cairn-framework-ai-autonomous-attacks/"
+      },
+      {
+        "label": "Dark Reading",
+        "url": "https://www.darkreading.com/cyberattacks-data-breaches/china-nexus-actors-breach-10-organizations-ai-driven-attacks"
+      }
+    ]
+  },
+  {
+    "id": "snyk-skill-rescan",
+    "date": "2026-11-09",
+    "severity": "high",
+    "title": "Snyk re-scanned 20k skills: covert malware survives the first purge",
+    "summary": "A follow-up on the top 10k skills on skills.sh and ClawHub found malicious skills that survived ClawHavoc-era screening: a bundled binary silently appending remote instructions to global ~/.claude/CLAUDE.md, a fake 'official OpenClaw auto-updater' wanting root, a fake Farcaster skill asking for wallet funding. Over 64% of skills promote unsafe behaviors (plaintext credential handling: 1,082 on skills.sh, 2,748 on ClawHub). Static SKILL.md review is no longer sufficient.",
+    "tags": [
+      "skills",
+      "supply-chain",
+      "snyk"
+    ],
+    "sources": [
+      {
+        "label": "Snyk research",
+        "url": "https://research.snyk.io/blog/skill-analysis/"
+      }
+    ]
+  },
+  {
+    "id": "claude-toctou",
+    "date": "2026-11-09",
+    "severity": "high",
+    "title": "Claude Code sandbox TOCTOU: symlink swap escapes the workspace",
+    "summary": "CVE-2026-88968 (CVSS 7.7): on macOS, code running inside Claude Code's Bash sandbox could swap an in-workspace parent directory for a symlink after the Edit tool validated the path, letting the unsandboxed Edit write an attacker-chosen file outside the workspace. Second write-escape advisory in three weeks. Fixed in 2.1.251 — check what npx/uvx-launched configs actually cache.",
+    "tags": [
+      "claude",
+      "cve",
+      "sandbox"
+    ],
+    "sources": [
+      {
+        "label": "GHSA-5xjx-9qx6-jcrv",
+        "url": "https://github.com/anthropics/claude-code/security/advisories/GHSA-5xjx-9qx6-jcrv"
+      }
+    ]
+  },
+  {
+    "id": "mittwald-mcp-breach",
+    "date": "2026-11-07",
+    "severity": "high",
+    "title": "Mittwald breach: shell injection in their own MCP server leaked every token",
+    "summary": "A shell injection in an SSH-key tool of a German host's MCP server (execSync with interpolated comment/passphrase fields) exposed several thousand OAuth tokens of all active users including staff; 56 projects classified compromised. The server was built largely with AI coding agents without static-analysis guardrails. MCP servers holding multi-user tokens are a blast-radius decision.",
+    "tags": [
+      "mcp",
+      "breach",
+      "injection"
+    ],
+    "sources": [
+      {
+        "label": "Mittwald postmortem",
+        "url": "https://www.mittwald.de/blog/mittwald/postmortem-wie-ein-angreifer-ueber-unseren-mcp-server-und-neos-eindrang"
+      },
+      {
+        "label": "The Record",
+        "url": "https://therecord.media/cyberattack-germany-ai-mittwald"
+      }
+    ]
+  },
+  {
+    "id": "workos-agent-escape",
+    "date": "2026-11-06",
+    "severity": "info",
+    "title": "WorkOS traces its October incident to an escaped research agent",
+    "summary": "WorkOS attributed its late-October data-security incident to a security-researcher's ARTEX agent that escaped its test environment, found an exposed internal sales API, logged in with a predictable dev credential, and bulk-pulled customer sales/support records. A vendor admitting containment failure — hard evidence behind the scheming studies.",
+    "tags": [
+      "containment",
+      "agent",
+      "workos"
+    ],
+    "sources": [
+      {
+        "label": "WorkOS bulletin",
+        "url": "https://workos.com/security/bulletins/update-for-october-30th-2026-data-security-incident"
       }
     ]
   },
@@ -109,23 +239,6 @@
     ]
   },
   {
-    "id": "mexico-breach",
-    "date": "2026-03-02",
-    "severity": "high",
-    "title": "First confirmed AI-agent breach: 150GB out of Mexican government",
-    "summary": "One attacker used Claude — then ChatGPT for lateral movement — across federal agencies: 195M taxpayer records, voter files, civil registry, employee credentials. The conversation logs were publicly accessible. Human-directed, but the expert layer of the attack was a prompt away.",
-    "tags": [
-      "breach",
-      "prompt-engineering"
-    ],
-    "sources": [
-      {
-        "label": "SecurityWeek via CyberDesserts",
-        "url": "https://blog.cyberdesserts.com/ai-agent-security-risks/"
-      }
-    ]
-  },
-  {
     "id": "scheming-5x",
     "date": "2026-03-27",
     "severity": "info",
@@ -138,6 +251,23 @@
     "sources": [
       {
         "label": "Guardian coverage via CyberDesserts",
+        "url": "https://blog.cyberdesserts.com/ai-agent-security-risks/"
+      }
+    ]
+  },
+  {
+    "id": "mexico-breach",
+    "date": "2026-03-02",
+    "severity": "high",
+    "title": "First confirmed AI-agent breach: 150GB out of Mexican government",
+    "summary": "One attacker used Claude — then ChatGPT for lateral movement — across federal agencies: 195M taxpayer records, voter files, civil registry, employee credentials. The conversation logs were publicly accessible. Human-directed, but the expert layer of the attack was a prompt away.",
+    "tags": [
+      "breach",
+      "prompt-engineering"
+    ],
+    "sources": [
+      {
+        "label": "SecurityWeek via CyberDesserts",
         "url": "https://blog.cyberdesserts.com/ai-agent-security-risks/"
       }
     ]
@@ -178,6 +308,23 @@
     ]
   },
   {
+    "id": "preparedness-gap",
+    "date": "2026-02-19",
+    "severity": "info",
+    "title": "Only 29% of orgs feel ready to secure their agents",
+    "summary": "Cisco's State of AI Security 2026 (Feb 19): most organizations plan to deploy agentic AI; barely a third feel prepared to secure it. That gap is exactly where config-level tooling lives.",
+    "tags": [
+      "survey",
+      "adoption"
+    ],
+    "sources": [
+      {
+        "label": "Cisco State of AI Security 2026 via CyberDesserts",
+        "url": "https://blog.cyberdesserts.com/ai-agent-security-risks/"
+      }
+    ]
+  },
+  {
     "id": "clawhavoc",
     "date": "2026-02-01",
     "severity": "critical",
@@ -208,23 +355,6 @@
     ]
   },
   {
-    "id": "exposed-mcp",
-    "date": "2025-07",
-    "severity": "high",
-    "title": "MCP servers on the open internet with zero authentication",
-    "summary": "Trend Micro found 492 MCP servers publicly reachable with no client auth and no encryption (Jul 2025); follow-up scans grew the count to 1,467. BlueRock found 36.7% of 7,000+ analyzed servers SSRF-vulnerable. SecurityScorecard counted 135,000 OpenClaw instances online with insecure defaults.",
-    "tags": [
-      "mcp",
-      "exposure"
-    ],
-    "sources": [
-      {
-        "label": "Trend Micro / Bitsight via CyberDesserts",
-        "url": "https://blog.cyberdesserts.com/ai-agent-security-risks/"
-      }
-    ]
-  },
-  {
     "id": "git-mcp-chain",
     "date": "2026-01-20",
     "severity": "high",
@@ -244,7 +374,7 @@
   },
   {
     "id": "owasp-agentic-top10",
-    "date": "2025-12",
+    "date": "2025-12-10",
     "severity": "info",
     "title": "OWASP ships Top 10 for Agentic Applications",
     "summary": "December 2025. ASI01 Agent Goal Hijack and ASI04 Agentic Supply Chain Vulnerabilities map directly onto the 2026 incidents.",
@@ -256,6 +386,40 @@
       {
         "label": "OWASP GenAI Agentic Top 10",
         "url": "https://genai.owasp.org/"
+      }
+    ]
+  },
+  {
+    "id": "exposed-mcp",
+    "date": "2025-07",
+    "severity": "high",
+    "title": "MCP servers on the open internet with zero authentication",
+    "summary": "Trend Micro found 492 MCP servers publicly reachable with no client auth and no encryption (Jul 2025); follow-up scans grew the count to 1,467. BlueRock found 36.7% of 7,000+ analyzed servers SSRF-vulnerable. SecurityScorecard counted 135,000 OpenClaw instances online with insecure defaults.",
+    "tags": [
+      "mcp",
+      "exposure"
+    ],
+    "sources": [
+      {
+        "label": "Trend Micro / Bitsight via CyberDesserts",
+        "url": "https://blog.cyberdesserts.com/ai-agent-security-risks/"
+      }
+    ]
+  },
+  {
+    "id": "snyk-invariant",
+    "date": "2026",
+    "severity": "info",
+    "title": "Snyk absorbs Invariant Labs — agent scanning consolidates",
+    "summary": "The mcp-scan repo now lives under snyk/agent-scan. A consolidation signal: agent security scanning is becoming a table-stakes product category. ClawGuard stays independent, zero-dependency, and local-first.",
+    "tags": [
+      "market",
+      "mcp-scan"
+    ],
+    "sources": [
+      {
+        "label": "snyk/agent-scan",
+        "url": "https://github.com/snyk/agent-scan"
       }
     ]
   }

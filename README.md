@@ -82,6 +82,15 @@ registry (publishing waits on an npm account; see Roadmap).
 
 Fails the job on findings; the markdown report is attached to the job summary.
 
+To upload findings to GitHub code scanning:
+
+```yaml
+- run: npx -y -p github:ApatheticMioz/clawguard clawguard --sarif > clawguard.sarif
+- uses: github/codeql-action/upload-sarif@v3
+  with:
+    sarif_file: clawguard.sarif
+```
+
 ## What it scans
 
 | Harness | Configs | Skills |

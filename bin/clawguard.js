@@ -15,6 +15,8 @@ Options:
   --path <dir>    Also scan this project directory (default: current directory)
   --json          Machine-readable JSON output
   --md <file>     Write a markdown report to <file> (also prints summary)
+  --save          Write findings baseline to .clawguard-baseline.json and exit
+  --diff <file>   Compare against a baseline file; report new/resolved findings
   --strict        Exit 1 on ANY finding (default: exit 1 on HIGH only)
   --no-color      Disable ANSI colors
   --list          List detected harnesses and config/skill locations, then exit
@@ -22,8 +24,8 @@ Options:
   --version       Show version
 
 Exit codes:
-  0  clean (or only MEDIUM/INFO findings without --strict)
-  1  at least one HIGH finding (or any finding with --strict)
+  0  clean (or only MEDIUM/INFO findings without --strict; or no drift with --diff)
+  1  at least one HIGH finding (or any finding with --strict; or drift with --diff)
   2  usage error
 
 Docs: https://apatheticmioz.github.io/clawguard/
@@ -39,6 +41,8 @@ function parseArgs(argv) {
     list: false,
     help: false,
     version: false,
+    save: false,
+    diff: null,
   };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -48,9 +52,12 @@ function parseArgs(argv) {
     else if (a === '--list') opts.list = true;
     else if (a === '--help' || a === '-h') opts.help = true;
     else if (a === '--version' || a === '-V') opts.version = true;
+    else if (a === '--save') opts.save = true;
     else if (a === '--md') opts.md = argv[++i] || 'clawguard-report.md';
+    else if (a === '--diff') opts.diff = argv[++i] || '.clawguard-baseline.json';
     else if (a === '--path') opts.paths.push(argv[++i] || process.cwd());
     else if (a.startsWith('--md=')) opts.md = a.slice(5);
+    else if (a.startsWith('--diff=')) opts.diff = a.slice(7);
     else if (a.startsWith('--path=')) opts.paths.push(a.slice(7));
     else {
       process.stderr.write(`clawguard: unknown option "${a}" (try --help)\n`);
@@ -74,6 +81,57 @@ function main() {
   }
 
   const result = scanAll({ paths: opts.paths });
+
+  if (opts.save) {
+    const fs = require('fs');
+    const path = require('path');
+    const file = path.resolve(process.cwd(), '.clawguard-baseline.json');
+    const baseline = {
+      savedAt: new Date().toISOString(),
+      version: result.meta.version,
+      findings: result.findings.map((f) => ({
+        rule: f.rule,
+        harness: f.harness,
+        location: f.location,
+        detail: f.detail,
+      })),
+    };
+    fs.writeFileSync(file, JSON.stringify(baseline, null, 2) + '\n');
+    process.stdout.write(`baseline saved: ${file} (${baseline.findings.length} findings)\n`);
+    process.exit(0);
+  }
+
+  if (opts.diff) {
+    const fs = require('fs');
+    let base;
+    try {
+      base = JSON.parse(fs.readFileSync(opts.diff, 'utf8'));
+    } catch (e) {
+      process.stderr.write(`clawguard: cannot read baseline "${opts.diff}": ${e.message}\n`);
+      process.exit(2);
+    }
+    const key = (f) => [f.rule, f.harness, f.location, f.detail].join('|');
+    const cur = new Set(result.findings.map(key));
+    const oldSet = new Set((base.findings || []).map(key));
+    const added = result.findings.filter((f) => !oldSet.has(key(f)));
+    const resolved = (base.findings || []).filter((f) => !cur.has(key(f)));
+    const unchanged = result.findings.length - added.length;
+    if (opts.json) {
+      process.stdout.write(JSON.stringify({ baseline: base.savedAt || null, added, resolved, unchanged }, null, 2) + '\n');
+    } else {
+      const dim = '\x1b[90m';
+      const red = '\x1b[31m';
+      const grn = '\x1b[32m';
+      const rst = '\x1b[0m';
+      const out = [];
+      out.push(`clawguard diff vs ${opts.diff} (baseline saved ${base.savedAt || 'unknown'})`);
+      out.push(`${red}+ ${added.length} new${rst}   ${grn}- ${resolved.length} resolved${rst}   ${dim}= ${unchanged} unchanged${rst}`);
+      for (const f of added) out.push(`  ${red}NEW  ${f.rule}${rst} [${f.harness}] ${f.location}${f.detail ? ' — ' + f.detail : ''}`);
+      for (const f of resolved) out.push(`  ${grn}GONE ${f.rule}${rst} [${f.harness}] ${f.location}`);
+      process.stdout.write(out.join('\n') + '\n');
+    }
+    process.exit(added.length > 0 ? 1 : 0);
+  }
 
   if (opts.list) {
     process.stdout.write(renderJson(result, { pretty: true }));

@@ -35,12 +35,16 @@ clawguard [options]
   --path <dir>    Also scan this project directory (default: cwd)
   --json          Machine-readable output (for CI)
   --md <file>     Write a markdown report
+  --save          Write findings baseline to .clawguard-baseline.json
+  --diff <file>   Compare against a baseline; report new/resolved findings
   --strict        Exit 1 on ANY finding (default: HIGH only)
   --list          Show detected harnesses and locations
   --no-color      Plain output
 ```
 
-Exit codes: `0` clean, `1` HIGH findings (or any, with `--strict`), `2` usage error. Drop `clawguard --strict` into CI as a gate: every new skill or MCP server gets scanned before merge.
+Exit codes: `0` clean, `1` HIGH findings (or any, with `--strict`; or drift, with `--diff`), `2` usage error.
+
+**Drift gating:** `clawguard --save` commits a baseline; `clawguard --diff` (in CI or pre-commit) fails when a config change introduces a finding that wasn't there before — new skills, new MCP servers, new wildcard grants. Drop `clawguard --strict` into CI as a gate: every new skill or MCP server gets scanned before merge.
 
 ### GitHub Action
 

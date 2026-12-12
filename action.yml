@@ -1,0 +1,18 @@
+name: 'ClawGuard'
+description: 'Scan AI agent configs, MCP servers, and skills for security findings. Exit 1 on HIGH.'
+author: 'ApatheticMioz'
+inputs:
+  path:
+    description: 'Directory to scan in addition to the workspace (defaults to workspace root)'
+    required: false
+    default: '.'
+  strict:
+    description: 'Fail on ANY finding (not just HIGH)'
+    required: false
+    default: 'false'
+runs:
+  using: 'docker'
+  image: 'Dockerfile'
+branding:
+  icon: 'shield'
+  color: 'red'

@@ -42,6 +42,17 @@ clawguard [options]
 
 Exit codes: `0` clean, `1` HIGH findings (or any, with `--strict`), `2` usage error. Drop `clawguard --strict` into CI as a gate: every new skill or MCP server gets scanned before merge.
 
+### GitHub Action
+
+```yaml
+- uses: ApatheticMioz/clawguard@main
+  with:
+    path: '.'          # directory to scan (default: workspace)
+    strict: 'false'    # 'true' fails on ANY finding, not just HIGH
+```
+
+Fails the job on findings; the markdown report is attached to the job summary.
+
 ## What it scans
 
 | Harness | Configs | Skills |

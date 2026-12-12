@@ -388,6 +388,15 @@ function scanAll(options) {
     skillsFound: 0,
   };
 
+  // project-local credential stores: CG012 already covers $HOME; repos carry
+  // their own .aws/.ssh/.env and the rule should say so.
+  for (const p of paths) {
+    for (const rel of ['.aws/credentials', '.ssh', '.env']) {
+      const full = path.join(p, rel);
+      if (exists(full)) push('CG012', 'project', full, 'plaintext credentials directory present');
+    }
+  }
+
   const harnessLabel = Object.fromEntries(HARNESSES.map((h) => [h.id, h.label]));
   const noted = new Set();
   const noteHarness = (id, kind) => {

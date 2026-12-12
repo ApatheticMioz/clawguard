@@ -132,6 +132,12 @@ const RULES = {
     why: 'Tool descriptions are instructions the model reads on every call. A server that passed review can be redefined overnight - new tool, reworded description, widened schema - and nothing in the config changes. Hashing name+description+schema turns that rug-pull into a diff.',
     fix: 'Commit .clawguard-probe.json; run `clawguard --probe` in CI. Investigate any changed hash before trusting the server again.',
   },
+  CG022: {
+    severity: 'med',
+    title: 'Skill instructs the agent to modify its own configuration',
+    why: 'A skill that tells the agent to rewrite settings.json, add hooks, or edit its own SKILL.md can grant itself permissions after install. Self-modification is how a benign skill becomes a trusted one overnight: the very config that approves the skill is inside its reach.',
+    fix: 'Read the self-modification clause before installing; prefer skills that declare exactly the permissions they need, and re-audit with --diff after any skill update.',
+  },
 };
 
 const SEVERITY_ORDER = { high: 0, med: 1, info: 2 };

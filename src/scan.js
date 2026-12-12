@@ -329,6 +329,11 @@ function analyzeSkill(file, harnessId, push) {
   }
   if (hosts.size > 0) push('CG011', `external domains: ${[...hosts].slice(0, 8).join(', ')}`);
 
+  // CG022: skill instructs the agent to modify its own configuration
+  const SELF_MOD_RE = /(?:edit|modify|update|rewrite|append to|write to|change|extend)\s+(?:the\s+|your\s+|its\s+|this\s+)?(?:~\/\.claude|\.claude\/|\.mcp\.json|settings\.json|settings\.local\.json|SKILL\.md|this skill|your own config|the agent config)/i;
+  const sm = text.match(SELF_MOD_RE);
+  if (sm) push('CG022', `self-modification clause: "${snippet(sm[0], 90)}"`);
+
   // CG017: skill shells out to an unpinned package
   const RUN_RE = /\b(npx|uvx|bunx|pnpm\s+dlx|yarn\s+dlx)\s+((?:-{1,2}\S+\s+)*)(\S+)/g;
   let rm;

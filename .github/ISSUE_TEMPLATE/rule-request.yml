@@ -1,0 +1,24 @@
+name: Rule request
+description: A risk pattern ClawGuard does not catch yet
+title: "[rule]: "
+labels: [rule-request]
+body:
+  - type: textarea
+    id: pattern
+    attributes:
+      label: The risk pattern
+      description: What goes wrong, in one or two sentences
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Incident or repo that shows it
+      description: CVE, write-up, or a real config where this bit you
+    validations:
+      required: true
+  - type: textarea
+    id: detection
+    attributes:
+      label: How you would detect it
+      description: Regex, structural check, or probe. Honest guesses welcome.

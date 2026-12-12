@@ -115,7 +115,7 @@ This server is listed on [Glama](https://glama.ai/mcp/servers/ApatheticMioz/claw
 ### GitHub Action
 
 ```yaml
-- uses: ApatheticMioz/clawguard@v0.5.0   # or @v0 for the moving v0 tag
+- uses: ApatheticMioz/clawguard@v0.5.1   # or @v0 for the moving v0 tag
   with:
     path: '.'          # directory to scan (default: workspace)
     strict: 'false'    # 'true' fails on ANY finding, not just HIGH

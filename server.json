@@ -13,8 +13,7 @@
   "packages": [
     {
       "registryType": "oci",
-      "identifier": "ghcr.io/apatheticmioz/clawguard",
-      "version": "0.3.0",
+      "identifier": "ghcr.io/apatheticmioz/clawguard:0.3.0",
       "transport": {
         "type": "stdio"
       },

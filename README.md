@@ -1,5 +1,9 @@
 # ClawGuard 🦞
 
+![MIT](https://img.shields.io/badge/license-MIT-blue)
+![Node](https://img.shields.io/badge/node-%E2%89%A518-green)
+![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
+
 **You gave your AI a shell. Check what it can reach.**
 
 ClawGuard is a zero-dependency security scanner for AI agent infrastructure. It reads the configs your agents already have — Claude Code, Codex, Cursor, OpenCode, Cline, Gemini, Copilot, Aider, OpenClaw, generic skill directories — and flags the places where 2026's incidents actually bit:
@@ -70,6 +74,9 @@ Fails the job on findings; the markdown report is attached to the job summary.
 | Copilot (VS Code) | `settings.json`, `~/.copilot/config.json` | — |
 | Aider | `~/.aider.conf.yml` | — |
 | OpenClaw | `~/.openclaw/*.json`, `~/.clawdbot/.env`, credentials dir | `~/.openclaw/skills` |
+| Windsurf | `~/.codeium/windsurf/mcp_config.json` | — |
+| Continue | `~/.continue/config.json` | — |
+| Zed | `~/.zed/settings.json` (`context_servers`) | — |
 | Generic | — | `~/.agents/skills`, project `skills/` |
 
 ## The rules

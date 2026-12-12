@@ -130,6 +130,7 @@ To upload findings to GitHub code scanning:
 | CG015 | MED | wildcard permission grant (`allow: ["*"]`) |
 | CG016 | INFO | MCP server URL not localhost-bound |
 | CG017 | MED | skill shells out to an unpinned package (npx/uvx/bunx) |
+| CG018 | MED | skill directory ships an executable (.sh/.exe/etc) |
 
 The [rulebook page](https://apatheticmioz.github.io/clawguard/#rules) renders this same table from the same source as the scanner.
 
@@ -146,9 +147,23 @@ Every one of those is a *configuration* problem, not a model problem. Configurat
 
 ## Relationship to other tools
 
-Snyk's `agent-scan` (ex-Invariant `mcp-scan`) focuses on probing live MCP servers and analyzing tool descriptions with guardrails. ClawGuard is the local-first, zero-dependency config auditor: it reads everything on disk in milliseconds, covers skills directories and harness settings that server-probing can't see, and runs anywhere Node runs — including CI gates and air-gapped machines. They complement each other; run both.
+Overlap in this space is real; stating it plainly is cheaper than being caught by it.
 
-**Name collisions:** at least six active projects share the "ClawGuard" name (OpenClaw audit plugins, activity dashboards, AV-style scanners, a regex prompt-injection shield). This one is the zero-dependency config/skills auditor.
+| Tool | What it does well | Where ClawGuard differs |
+| --- | --- | --- |
+| `snyk/agent-scan` (ex-Invariant `mcp-scan`) | probes live MCP servers, analyzes tool descriptions with guardrails | static on-disk audit; no API keys or network; CI exit codes |
+| `geiger` | machine-wide inventory, exposure labels, credential shapes, drift alarm (`--diff` + `--strict`) | content rules on skill *text* (curl-pipe-bash, base64 payloads, hidden comments, unpinned packages), SARIF output, `--fail-on` thresholds, MCP-server form |
+| `agent-audit` | forensic audit, 296 bundled rules, optional LLM cross-verification | zero dependencies, deterministic, no LLM required to run |
+| NVIDIA `SkillSpector` / Cisco `skill-scanner` | pre-install scanning of a single skill | post-install, whole-machine audit including harness configs and MCP definitions |
+
+The defensible slice is the combination: a zero-dependency, offline, content-level
+audit that gates CI (`--strict` / `--fail-on` / SARIF) and can be called by the agent
+itself over MCP. If you need live-server probing or fleet inventory first, run
+`agent-scan` or `geiger` alongside this; they complement rather than compete.
+
+**Name collisions:** at least six active projects share the "ClawGuard" name (OpenClaw
+audit plugins, activity dashboards, AV-style scanners, a regex prompt-injection shield).
+This one is the zero-dependency config/skills auditor.
 
 ## Roadmap
 

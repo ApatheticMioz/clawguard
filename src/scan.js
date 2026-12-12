@@ -342,6 +342,18 @@ function analyzeSkill(file, harnessId, push) {
       if (seenSpecs.size >= 5) break;
     }
   }
+
+  // CG018: skill directory ships an executable sibling
+  try {
+    const dir = path.dirname(file);
+    const siblings = fs.readdirSync(dir, { withFileTypes: true })
+      .filter((e) => e.isFile())
+      .map((e) => e.name)
+      .filter((n) => /\.(sh|ps1|bat|cmd|exe|bin)$/i.test(n) || n.startsWith('Makefile'));
+    if (siblings.length > 0) {
+      push('CG018', `skill directory ships executables: ${siblings.slice(0, 4).join(', ')}`);
+    }
+  } catch { /* unreadable dir */ }
 }
 
 // ---------- main scan ----------

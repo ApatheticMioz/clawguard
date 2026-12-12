@@ -58,7 +58,7 @@ function renderTerminal(result, opts) {
 
 function renderJson(result, opts) {
   const o = opts || {};
-  return JSON.stringify({ meta: result.meta, findings: result.findings }, null, o.pretty ? 2 : 0);
+  return JSON.stringify({ schemaVersion: 1, meta: result.meta, findings: result.findings }, null, o.pretty ? 2 : 0);
 }
 
 function renderMarkdown(result) {

@@ -108,6 +108,12 @@ const RULES = {
     why: 'A skill that runs npx/uvx/bunx resolves packages at run time: the registry can serve anything after you audit it. ClawHavoc-style drift lives here, one curl away from your shell.',
     fix: 'Pin versions inside the skill command (pkg@1.2.3), or vendor the script and hash-check it.',
   },
+  CG018: {
+    severity: 'med',
+    title: 'Skill directory ships an executable',
+    why: 'A SKILL.md is data; a sibling .sh/.exe is code the agent runs with no registry review step. ClawHavoc droppers hid next to benign docs.',
+    fix: 'Read the sibling script before trusting the skill; prefer single-file skills, or pin and hash the binary.',
+  },
 };
 
 const SEVERITY_ORDER = { high: 0, med: 1, info: 2 };

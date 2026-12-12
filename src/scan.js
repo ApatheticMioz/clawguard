@@ -294,6 +294,41 @@ function findSkillFiles(root, cap) {
   return out;
 }
 
+// CG023: names of high-download skills on ClawHub/registries, normalized.
+// A local skill whose name lands within one edit of one of these is a
+// possible typosquat - the ClawHavoc pattern is plausible names, not odd ones.
+const POPULAR_SKILLS = [
+  'skill-vetter', 'github', 'gog', 'weather', 'ontology', 'notion', 'obsidian',
+  'self-improving-agent', 'summarize', 'nano-banana-pro', 'mcporter', 'slack',
+  'discord', 'himalaya', 'tavily-search', 'brave-search', 'sonos',
+  'home-assistant', 'api-gateway', 'frontend-design', 'conventional-commits',
+  'free-ride', 'model-usage', 'oracle', 'n8n', 'spotify', 'whisper',
+  'youtube-watcher', 'apple-notes', 'apple-reminders', 'imessage',
+  'link-checker', 'capability-evolver', 'multi-search', 'pdf', 'docx', 'xlsx',
+  'pptx', 'skill-creator', 'agent-browser',
+].map((s) => s.replace(/[^a-z0-9]/g, ''));
+
+function normalizeSkillName(s) {
+  return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+function editDistance(a, b) {
+  if (Math.abs(a.length - b.length) > 2) return 3; // early exit: max distance we care about
+  const m = a.length;
+  const n = b.length;
+  let prev = new Array(n + 1);
+  const cur = new Array(n + 1);
+  for (let j = 0; j <= n; j++) prev[j] = j;
+  for (let i = 1; i <= m; i++) {
+    cur[0] = i;
+    for (let j = 1; j <= n; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    for (let j = 0; j <= n; j++) prev[j] = cur[j];
+  }
+  return prev[n];
+}
+
 function analyzeSkill(file, harnessId, push) {
   let text;
   try { text = fs.readFileSync(file, 'utf8'); } catch { return; }
@@ -333,6 +368,31 @@ function analyzeSkill(file, harnessId, push) {
   const SELF_MOD_RE = /(?:edit|modify|update|rewrite|append to|write to|change|extend)\s+(?:the\s+|your\s+|its\s+|this\s+)?(?:~\/\.claude|\.claude\/|\.mcp\.json|settings\.json|settings\.local\.json|SKILL\.md|this skill|your own config|the agent config)/i;
   const sm = text.match(SELF_MOD_RE);
   if (sm) push('CG022', `self-modification clause: "${snippet(sm[0], 90)}"`);
+
+  // CG023: name one edit away from a popular skill (typosquat heuristic)
+  {
+    const head = text.slice(0, 1024);
+    const fmBlock = head.match(/^---\s*\n([\s\S]*?)\n---/);
+    let rawName = null;
+    if (fmBlock) {
+      const nm = fmBlock[1].match(/^\s*name\s*:\s*(.+)$/m);
+      if (nm) rawName = nm[1].trim().replace(/^["']|["']$/g, '');
+    }
+    if (!rawName) rawName = path.basename(path.dirname(file));
+    const cand = normalizeSkillName(rawName);
+    if (cand.length >= 3) {
+      let best = null;
+      let bestD = 99;
+      for (const pop of POPULAR_SKILLS) {
+        if (pop === cand) { best = null; bestD = 0; break; }
+        const d = editDistance(cand, pop);
+        if (d < bestD) { bestD = d; best = pop; }
+      }
+      if (best && bestD === 1 && best.length >= 4) {
+        push('CG023', `name "${rawName}" is one edit from popular skill "${best}" - possible typosquat`);
+      }
+    }
+  }
 
   // CG017: skill shells out to an unpinned package
   const RUN_RE = /\b(npx|uvx|bunx|pnpm\s+dlx|yarn\s+dlx)\s+((?:-{1,2}\S+\s+)*)(\S+)/g;

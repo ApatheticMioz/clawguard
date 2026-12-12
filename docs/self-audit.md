@@ -1,6 +1,6 @@
 # ClawGuard report
 
-- **Generated:** 2026-12-12T18:35:51.153Z
+- **Generated:** 2026-12-12T19:09:40.066Z
 - **Tool:** clawguard v0.4.0 (node v25.8.0, win32)
 - **Scanned:** `D:\Work\cysec\clawguard`
 - **Surface:** 8 harness(es), 10 config file(s), 9 MCP server definition(s), 5 skill file(s)

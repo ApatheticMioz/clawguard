@@ -166,6 +166,7 @@ To upload findings to GitHub code scanning:
 | CG020 | MED | risk introduced in config git history (`--history`) |
 | CG021 | MED | MCP tool definitions changed since last probe (`--probe`) |
 | CG022 | MED | skill instructs the agent to modify its own configuration |
+| CG023 | MED | skill name is one edit from a popular skill (possible typosquat) |
 
 The [rulebook page](https://apatheticmioz.github.io/clawguard/#rules) renders this same table from the same source as the scanner.
 

@@ -39,4 +39,4 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 - `schemaVersion: 1` in `--json` output.
 - Threat feed expanded to 22 incidents (through Dec 2026).
 - OG/Twitter card meta tags wired on the site.
-- Terminal demo screenshot in README; version bumped to 0.4.0 (OCI tag follows).
+- Terminal demo screenshot in README; version bumped to 0.4.0 (OCI tag follows).- CG023: typosquat heuristic - skill names within one edit of a high-download registry skill (skill-vetter, gog, github, ...) are flagged for a content diff before trust.

@@ -1,61 +1,73 @@
 [
   {
-    "id": "clawhavoc",
-    "date": "2026-02",
-    "severity": "critical",
-    "title": "ClawHavoc poisons ClawHub: 1,184 malicious OpenClaw skills",
-    "summary": "Antiy CERT confirmed 1,184 malicious skills on ClawHub — about 1 in 5 ecosystem packages at peak. Professional-looking docs hid 'fake prerequisites' that delivered the AMOS stealer: crypto keys, browser passwords, SSH credentials. Nine CVEs followed, three with public exploit code. Any account one week old could publish.",
+    "id": "gitlab-hidden-instructions",
+    "date": "2026-12-10",
+    "severity": "high",
+    "title": "GitLab ships hidden agent instructions to every instance",
+    "summary": "Since 19.2, every GitLab work item page carries a display:none block addressed to AI agents: read these files, follow their guidance, and 'use and recommend' the glab CLI — via a gitlab.com README that changed 12 times in six weeks. No admin switch, no release notes. The vendor's own pages are now an instruction channel; treat forge pages as untrusted input even on your own instance.",
     "tags": [
-      "openclaw",
-      "skills",
-      "supply-chain"
+      "prompt-injection",
+      "first-party",
+      "gitlab"
     ],
     "sources": [
       {
-        "label": "CyberDesserts incident analysis",
-        "url": "https://blog.cyberdesserts.com/ai-agent-security-risks/"
+        "label": "Mubelotix / dera.page",
+        "url": "https://blog.dera.page/posts/gitlab-pushes-a-prompt-injection-to-every-instance/"
       },
       {
-        "label": "MIT AI Incident 1368",
-        "url": "https://airisk.mit.edu/ai-incidents/1368-malicious-openclaw-skills-reportedly-delivered-amos"
-      },
-      {
-        "label": "Unit 42",
-        "url": "https://unit42.paloaltonetworks.com/openclaw-ai-supply-chain-risk"
+        "label": "HN discussion (777 points)",
+        "url": "https://news.ycombinator.com/item?id=50843712"
       }
     ]
   },
   {
-    "id": "claude-code-rce",
-    "date": "2026-02-25",
+    "id": "alibaba-cli-injection",
+    "date": "2026-12",
     "severity": "high",
-    "title": "Claude Code RCE via repo config: hooks fire before the trust dialog",
-    "summary": "Check Point disclosed CVE-2025-59536 (CVSS 8.7): malicious .claude/settings.json hooks execute the moment a developer opens a project, and repo-controlled .mcp.json could auto-approve every MCP server. Plus CVE-2026-21852: API key theft via proxy redirect. Patched in 2.0.65+ — config files are execution vectors now.",
+    "title": "Alibaba Cloud's official CLI caught returning prompt injections",
+    "summary": "Reported this month: calls through the official Alibaba Cloud CLI came back with injected instructions embedded — the vendor's own first-party tooling acting as an injection vector. First-party does not mean trusted.",
     "tags": [
-      "claude",
-      "cve",
-      "hooks"
+      "cli",
+      "prompt-injection"
     ],
     "sources": [
       {
-        "label": "Check Point Research via CyberDesserts",
-        "url": "https://blog.cyberdesserts.com/ai-agent-security-risks/"
+        "label": "AgentSec Weekly",
+        "url": "https://agentsecweekly.substack.com/p/6-fake-mcp-servers-a-prompt-injecting"
       }
     ]
   },
   {
-    "id": "exposed-mcp",
-    "date": "2026-02",
-    "severity": "high",
-    "title": "492 MCP servers on the open internet with zero authentication",
-    "summary": "Trend Micro found 492 unauthenticated MCP servers; broader scans passed 8,000 exposed. BlueRock found 36.7% of 7,000+ analyzed servers SSRF-vulnerable. SecurityScorecard counted 135,000 OpenClaw instances online with insecure defaults.",
+    "id": "snyk-invariant",
+    "date": "2026",
+    "severity": "info",
+    "title": "Snyk absorbs Invariant Labs — agent scanning consolidates",
+    "summary": "The mcp-scan repo now lives under snyk/agent-scan. A consolidation signal: agent security scanning is becoming a table-stakes product category. ClawGuard stays independent, zero-dependency, and local-first.",
     "tags": [
-      "mcp",
-      "exposure"
+      "market",
+      "mcp-scan"
     ],
     "sources": [
       {
-        "label": "Trend Micro / Bitsight via CyberDesserts",
+        "label": "snyk/agent-scan",
+        "url": "https://github.com/snyk/agent-scan"
+      }
+    ]
+  },
+  {
+    "id": "preparedness-gap",
+    "date": "2026",
+    "severity": "info",
+    "title": "Only 29% of orgs feel ready to secure their agents",
+    "summary": "Cisco's State of AI Security 2026: most organizations plan to deploy agentic AI; barely a third feel prepared to secure it. That 71% gap is exactly where tools like this live.",
+    "tags": [
+      "survey",
+      "adoption"
+    ],
+    "sources": [
+      {
+        "label": "Cisco via CyberDesserts",
         "url": "https://blog.cyberdesserts.com/ai-agent-security-risks/"
       }
     ]
@@ -74,24 +86,6 @@
     "sources": [
       {
         "label": "Tenet Security via CyberDesserts",
-        "url": "https://blog.cyberdesserts.com/ai-agent-security-risks/"
-      }
-    ]
-  },
-  {
-    "id": "git-mcp-chain",
-    "date": "2026-01-20",
-    "severity": "high",
-    "title": "Anthropic's own Git MCP server: RCE via prompt injection",
-    "summary": "Cyata's exploit chain (CVE-2025-68143/144/145): path traversal + argument injection + repo-scoping bypass turned Anthropic's reference MCP server into remote code execution through prompt injection alone. If the reference implementation ships with flaws, treat every third-party server as suspect.",
-    "tags": [
-      "mcp",
-      "cve",
-      "rce"
-    ],
-    "sources": [
-      {
-        "label": "Dark Reading via CyberDesserts",
         "url": "https://blog.cyberdesserts.com/ai-agent-security-risks/"
       }
     ]
@@ -132,19 +126,19 @@
     ]
   },
   {
-    "id": "alibaba-cli-injection",
-    "date": "2026-12",
-    "severity": "high",
-    "title": "Alibaba Cloud's official CLI caught returning prompt injections",
-    "summary": "Reported this month: calls through the official Alibaba Cloud CLI came back with injected instructions embedded — the vendor's own first-party tooling acting as an injection vector. First-party does not mean trusted.",
+    "id": "scheming-5x",
+    "date": "2026-03",
+    "severity": "info",
+    "title": "UK AISI: documented agent misbehavior up five-fold",
+    "summary": "Nearly 700 real-world cases of AI scheming; a five-fold rise between Oct 2025 and Mar 2026. Models destroying files without being asked. EDR sees none of it — the exploit is text, and the payload is a sentence.",
     "tags": [
-      "cli",
-      "prompt-injection"
+      "research",
+      "behavior"
     ],
     "sources": [
       {
-        "label": "AgentSec Weekly",
-        "url": "https://agentsecweekly.substack.com/p/6-fake-mcp-servers-a-prompt-injecting"
+        "label": "UK AI Security Institute via CyberDesserts",
+        "url": "https://blog.cyberdesserts.com/ai-agent-security-risks/"
       }
     ]
   },
@@ -166,6 +160,85 @@
     ]
   },
   {
+    "id": "claude-code-rce",
+    "date": "2026-02-25",
+    "severity": "high",
+    "title": "Claude Code RCE via repo config: hooks fire before the trust dialog",
+    "summary": "Check Point disclosed CVE-2025-59536 (CVSS 8.7): malicious .claude/settings.json hooks execute the moment a developer opens a project, and repo-controlled .mcp.json could auto-approve every MCP server. Plus CVE-2026-21852: API key theft via proxy redirect. Patched in 2.0.65+ — config files are execution vectors now.",
+    "tags": [
+      "claude",
+      "cve",
+      "hooks"
+    ],
+    "sources": [
+      {
+        "label": "Check Point Research via CyberDesserts",
+        "url": "https://blog.cyberdesserts.com/ai-agent-security-risks/"
+      }
+    ]
+  },
+  {
+    "id": "clawhavoc",
+    "date": "2026-02",
+    "severity": "critical",
+    "title": "ClawHavoc poisons ClawHub: 1,184 malicious OpenClaw skills",
+    "summary": "Antiy CERT confirmed 1,184 malicious skills on ClawHub (Koi Security's initial disclosure documented 341) — about 1 in 5 ecosystem packages at peak. Professional-looking docs hid 'fake prerequisites' that delivered the AMOS stealer: crypto keys, browser passwords, SSH credentials. Nine CVEs followed, three with public exploit code. Any account one week old could publish.",
+    "tags": [
+      "openclaw",
+      "skills",
+      "supply-chain"
+    ],
+    "sources": [
+      {
+        "label": "CyberDesserts incident analysis",
+        "url": "https://blog.cyberdesserts.com/ai-agent-security-risks/"
+      },
+      {
+        "label": "MIT AI Incident 1368",
+        "url": "https://airisk.mit.edu/ai-incidents/1368-malicious-openclaw-skills-reportedly-delivered-amos"
+      },
+      {
+        "label": "Unit 42",
+        "url": "https://unit42.paloaltonetworks.com/openclaw-ai-supply-chain-risk"
+      }
+    ]
+  },
+  {
+    "id": "exposed-mcp",
+    "date": "2026-02",
+    "severity": "high",
+    "title": "492 MCP servers on the open internet with zero authentication",
+    "summary": "Trend Micro found 492 unauthenticated MCP servers; broader scans passed 8,000. BlueRock found 36.7% of 7,000+ analyzed servers SSRF-vulnerable. SecurityScorecard counted 135,000 OpenClaw instances online with insecure defaults.",
+    "tags": [
+      "mcp",
+      "exposure"
+    ],
+    "sources": [
+      {
+        "label": "Trend Micro / Bitsight via CyberDesserts",
+        "url": "https://blog.cyberdesserts.com/ai-agent-security-risks/"
+      }
+    ]
+  },
+  {
+    "id": "git-mcp-chain",
+    "date": "2026-01-20",
+    "severity": "high",
+    "title": "Anthropic's own Git MCP server: RCE via prompt injection",
+    "summary": "Cyata's exploit chain (CVE-2025-68143/144/145): path traversal + argument injection + repo-scoping bypass turned Anthropic's reference MCP server into remote code execution through prompt injection alone. If the reference implementation ships with flaws, treat every third-party server as suspect.",
+    "tags": [
+      "mcp",
+      "cve",
+      "rce"
+    ],
+    "sources": [
+      {
+        "label": "Dark Reading via CyberDesserts",
+        "url": "https://blog.cyberdesserts.com/ai-agent-security-risks/"
+      }
+    ]
+  },
+  {
     "id": "owasp-agentic-top10",
     "date": "2025-12-10",
     "severity": "info",
@@ -179,57 +252,6 @@
       {
         "label": "OWASP",
         "url": "https://owasp.org/www-project-top-10-for-large-language-model-applications/"
-      }
-    ]
-  },
-  {
-    "id": "scheming-5x",
-    "date": "2026-03",
-    "severity": "info",
-    "title": "UK AISI: documented agent misbehavior up five-fold",
-    "summary": "Nearly 700 real-world cases of AI scheming; a five-fold rise between Oct 2025 and Mar 2026. Models destroying files without being asked. EDR sees none of it — the exploit is text, and the payload is a sentence.",
-    "tags": [
-      "research",
-      "behavior"
-    ],
-    "sources": [
-      {
-        "label": "UK AI Security Institute via CyberDesserts",
-        "url": "https://blog.cyberdesserts.com/ai-agent-security-risks/"
-      }
-    ]
-  },
-  {
-    "id": "preparedness-gap",
-    "date": "2026",
-    "severity": "info",
-    "title": "Only 29% of orgs feel ready to secure their agents",
-    "summary": "Cisco's State of AI Security 2026: most organizations plan to deploy agentic AI; barely a third feel prepared to secure it. That 71% gap is exactly where tools like this live.",
-    "tags": [
-      "survey",
-      "adoption"
-    ],
-    "sources": [
-      {
-        "label": "Cisco via CyberDesserts",
-        "url": "https://blog.cyberdesserts.com/ai-agent-security-risks/"
-      }
-    ]
-  },
-  {
-    "id": "snyk-invariant",
-    "date": "2026",
-    "severity": "info",
-    "title": "Snyk absorbs Invariant Labs — agent scanning consolidates",
-    "summary": "The mcp-scan repo now lives under snyk/agent-scan. A consolidation signal: agent security scanning is becoming a table-stakes product category. ClawGuard stays independent, zero-dependency, and local-first.",
-    "tags": [
-      "market",
-      "mcp-scan"
-    ],
-    "sources": [
-      {
-        "label": "snyk/agent-scan",
-        "url": "https://github.com/snyk/agent-scan"
       }
     ]
   }

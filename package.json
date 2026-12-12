@@ -25,6 +25,13 @@
     "supply-chain"
   ],
   "license": "MIT",
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
   "engines": {
     "node": ">=18"
   },

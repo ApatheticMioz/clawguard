@@ -21,4 +21,9 @@ jobs:
       - name: publish to official MCP registry
         run: |
           ./mcp-publisher login github-oidc
-          ./mcp-publisher publish
+          for i in $(seq 1 6); do
+            ./mcp-publisher publish && exit 0
+            echo "publish attempt $i failed (registry may lag ghcr); retrying in 45s"
+            sleep 45
+          done
+          exit 1

@@ -46,6 +46,7 @@ clawguard [options]
   --diff <file>   Compare against a baseline; report new/resolved findings
   --history       Audit git history of committed agent configs (CG020)
   --base <ref>    With --history: only commits since <ref> (PR mode)
+  --probe         Spawn stdio MCP servers, hash tool definitions (CG021)
   --ignore <file> Suppressions file (default: ./.clawguardignore if present)
   --strict        Exit 1 on ANY finding (default: HIGH only)
   --list          Show detected harnesses and locations
@@ -148,6 +149,7 @@ To upload findings to GitHub code scanning:
 | CG018 | MED | skill directory ships an executable (.sh/.exe/etc) |
 | CG019 | MED | remote MCP server over plaintext HTTP |
 | CG020 | MED | risk introduced in config git history (`--history`) |
+| CG021 | MED | MCP tool definitions changed since last probe (`--probe`) |
 
 The [rulebook page](https://apatheticmioz.github.io/clawguard/#rules) renders this same table from the same source as the scanner.
 

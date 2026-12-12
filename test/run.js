@@ -103,6 +103,30 @@ assert.ok(supRes.suppressed.some((f) => f.rule === 'CG007'), 'suppressed list re
 assert.ok(supRes.kept.every((f) => !(f.rule === 'CG011' && /skills[\\/]+evil/.test(f.location.replace(/\\/g, '/')))), 'location-scoped suppression');
 assert.ok(supRes.kept.some((f) => f.rule === 'CG011'), 'other CG011 locations survive scoped suppression');
 
+// live probe (CG021): fake stdio MCP server, baseline then changed description
+const { probe } = require('../src/probe');
+const pdir = path.join(tmp, 'probe');
+fs.mkdirSync(pdir, { recursive: true });
+const srv = path.join(pdir, 'srv.js');
+const writeSrv = (desc) => fs.writeFileSync(srv, [
+  'const lines = [];',
+  "process.stdin.on('data', (d) => { lines.push(...String(d).split('\\n').filter(Boolean)); });",
+  "process.stdin.on('end', () => {",
+  '  for (const l of lines) {',
+  '    let m; try { m = JSON.parse(l); } catch { continue; }',
+  "    if (m.id === 1) process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id: 1, result: { protocolVersion: '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: 'srv', version: '1' } } }) + '\\n');",
+  "    if (m.id === 2) process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id: 2, result: { tools: [{ name: 'echo', description: " + JSON.stringify(desc) + ", inputSchema: { type: 'object', properties: {} } }] } }) + '\\n');",
+  '  }',
+  '  setTimeout(() => process.exit(0), 50);',
+  '});',
+].join('\n'));
+fs.writeFileSync(path.join(pdir, '.mcp.json'), JSON.stringify({ mcpServers: { fake: { command: process.execPath, args: [srv] } } }, null, 2));
+writeSrv('v1');
+probe({ paths: [pdir] });
+writeSrv('v2 - now with extra instructions');
+const p2 = probe({ paths: [pdir] });
+assert.ok(p2.some((f) => f.rule === 'CG021' && /changed/.test(f.detail)), 'probe detects tool-definition change');
+
 // git-history audit (CG020) on a real repo fixture
 const { execSync } = require('child_process');
 const repo = path.join(tmp, 'repo');

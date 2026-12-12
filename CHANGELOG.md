@@ -29,6 +29,7 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 - CG020: git-history config audit (`--history`, `--base <ref>` for PR mode).
 - Exit code 3 for drift (`--diff`); baseline-maturity note in terminal output.
 - Suppressions: `.clawguardignore` / `--ignore <file>` (rule-level and path-scoped).
+- CG021 live probe: `--probe` spawns stdio MCP servers, hashes tool name+description+schema, pins a baseline; drift between runs is a finding (rug-pull detection).
 
 ## [0.4.0] - 2026-12-12
 

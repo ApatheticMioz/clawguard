@@ -19,6 +19,7 @@ Options:
   --diff <file>   Compare against a baseline file; report new/resolved findings
   --history       Audit git history of committed agent configs (CG020)
   --base <ref>    With --history: only commits since <ref> (PR mode)
+  --probe         Spawn stdio MCP servers, hash tool definitions (CG021)
   --ignore <file> Suppressions file (default: ./.clawguardignore if present)
   --strict        Exit 1 on ANY finding (default: exit 1 on HIGH only)
   --fail-on <lvl> Exit 1 at or above <lvl> (high|med|info|none)
@@ -51,6 +52,7 @@ function parseArgs(argv) {
     sarif: false,
     history: false,
     base: null,
+    probe: false,
     failOn: null,
     diff: null,
   };
@@ -65,6 +67,7 @@ function parseArgs(argv) {
     else if (a === '--save') opts.save = true;
     else if (a === '--history') opts.history = true;
     else if (a === '--base') opts.base = argv[++i] || null;
+    else if (a === '--probe') opts.probe = true;
     else if (a === '--ignore') opts.ignore = argv[++i] || null;
     else if (a === '--sarif') opts.sarif = true;
     else if (a === '--fail-on') opts.failOn = argv[++i] || 'high';
@@ -100,6 +103,11 @@ function main() {
   if (opts.history) {
     const { scanHistory } = require('../src/scan');
     result.findings = result.findings.concat(scanHistory({ paths: opts.paths, base: opts.base }));
+  }
+
+  if (opts.probe) {
+    const { probe } = require('../src/probe');
+    result.findings = result.findings.concat(probe({ paths: opts.paths }));
   }
 
   // suppressions: acknowledge known findings instead of drowning in them

@@ -126,6 +126,12 @@ const RULES = {
     why: 'GTIG documented a DPRK cluster that shipped a backdoor by editing .claude/settings.json in git history while the checked-out file stayed clean. Hooks and MCP servers execute from whatever is checked out, but a bisect, revert, or fresh clone of an old commit resurrects the risk; the current file alone cannot show it.',
     fix: 'Run `clawguard --history` on repos you trust (or --history --base <ref> in pull requests); review added lines and their authors, not just final state.',
   },
+  CG021: {
+    severity: 'med',
+    title: 'MCP tool definitions changed since last probe',
+    why: 'Tool descriptions are instructions the model reads on every call. A server that passed review can be redefined overnight - new tool, reworded description, widened schema - and nothing in the config changes. Hashing name+description+schema turns that rug-pull into a diff.',
+    fix: 'Commit .clawguard-probe.json; run `clawguard --probe` in CI. Investigate any changed hash before trusting the server again.',
+  },
 };
 
 const SEVERITY_ORDER = { high: 0, med: 1, info: 2 };

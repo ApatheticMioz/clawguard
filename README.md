@@ -102,6 +102,12 @@ or after a global install: `clawguard-mcp`. One tool: `scan {path?}`.
 `server.json` in the repo root is the draft manifest for the official MCP
 registry (publishing waits on an npm account; see Roadmap).
 
+### Try it on Glama
+
+[![clawguard MCP server](https://glama.ai/mcp/servers/ApatheticMioz/clawguard/badges/score.svg)](https://glama.ai/mcp/servers/ApatheticMioz/clawguard)
+
+This server is listed on [Glama](https://glama.ai/mcp/servers/ApatheticMioz/clawguard): quality score, tool browsing, and online testing with MCP Inspector. (Ingestion is scheduled; the badge updates automatically once the registry sync completes.)
+
 ### GitHub Action
 
 ```yaml

@@ -3,6 +3,7 @@
 ![MIT](https://img.shields.io/badge/license-MIT-blue)
 ![Node](https://img.shields.io/badge/node-%E2%89%A518-green)
 ![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
+![CI](https://github.com/ApatheticMioz/clawguard/actions/workflows/ci.yml/badge.svg)
 
 ![clawguard scanning a sample agent workspace: four findings, exit 1](docs/assets/terminal.png)
 

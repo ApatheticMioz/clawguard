@@ -113,6 +113,24 @@ const HARNESSES = [
     configs: [],
     skills: [path.join(home, '.agents', 'skills')],
   },
+  {
+    id: 'windsurf',
+    label: 'Windsurf',
+    configs: [path.join(home, '.codeium', 'windsurf', 'mcp_config.json')],
+    skills: [],
+  },
+  {
+    id: 'continue',
+    label: 'Continue',
+    configs: [path.join(home, '.continue', 'config.json')],
+    skills: [],
+  },
+  {
+    id: 'zed',
+    label: 'Zed',
+    configs: [path.join(home, '.zed', 'settings.json')],
+    skills: [],
+  },
 ];
 
 // Project-level configs, resolved per scanned path in scan.js

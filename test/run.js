@@ -72,6 +72,15 @@ assert.ok(renderTerminal(result, { color: false }).includes('clawguard'));
 assert.ok(JSON.parse(renderJson(result)).findings.length > 0);
 assert.ok(renderMarkdown(result).includes('# ClawGuard report'));
 
+// extractServers must understand Zed's context_servers and Windsurf shapes
+const { extractServers } = require('../src/scan');
+const zed = extractServers({ context_servers: { 'mcp-server-filesystem': { command: 'npx', args: ['-y', 'server-fs', '/'] } } });
+assert.strictEqual(zed.length, 1, 'zed context_servers shape');
+const windsurf = extractServers({ mcpServers: { windsurfFs: { command: 'npx', args: ['-y', '@foo/bar'] } } });
+assert.strictEqual(windsurf.length, 1, 'windsurf mcpServers shape');
+const nested = extractServers({ a: { b: { servers: { one: { command: 'x' } } } } });
+assert.strictEqual(nested.length, 1, 'nested servers key');
+
 fs.rmSync(tmp, { recursive: true, force: true });
 
 console.log(`ok — ${expected.length} rules verified, renderers healthy, ${result.findings.length} findings on fixtures`);

@@ -89,7 +89,7 @@ function extractServers(obj) {
     if (Array.isArray(node)) { node.forEach((v, i) => walk(v, keyPath + '[' + i + ']')); return; }
     for (const [k, v] of Object.entries(node)) {
       const childPath = keyPath ? keyPath + '.' + k : k;
-      if (v && typeof v === 'object' && !Array.isArray(v) && /^(mcpservers|servers|mcp)$/i.test(k)) {
+      if (v && typeof v === 'object' && !Array.isArray(v) && /^(mcpservers|servers|mcp|context[_-]?servers)$/i.test(k)) {
         for (const [name, def] of Object.entries(v)) {
           if (def && typeof def === 'object' && (def.command || def.args || def.url || def.type)) {
             const where = childPath + '.' + name;
@@ -450,4 +450,4 @@ function scanAll(options) {
   return { findings, meta };
 }
 
-module.exports = { scanAll };
+module.exports = { scanAll, extractServers };

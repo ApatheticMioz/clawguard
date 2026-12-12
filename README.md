@@ -184,6 +184,10 @@ itself over MCP. If you need live-server probing or fleet inventory first, run
 audit plugins, activity dashboards, AV-style scanners, a regex prompt-injection shield).
 This one is the zero-dependency config/skills auditor.
 
+## Reproducible teardown
+
+[clawguard-teardown-dprk](https://github.com/ApatheticMioz/clawguard-teardown-dprk) is a repo where the current `.claude/settings.json` is clean and the backdoor lives only in git history (hook added, then reverted). `clawguard --history` flags three CG020 findings pinned to the offending commit; [report.md](https://github.com/ApatheticMioz/clawguard-teardown-dprk/blob/main/report.md) is the raw output. Clone it and run the scan yourself.
+
 ## Fund the work
 
 No accounts, no mailing list, no platform cut. If something here saved you an afternoon, send it on-chain:

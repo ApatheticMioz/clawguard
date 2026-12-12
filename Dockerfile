@@ -1,5 +1,7 @@
 FROM node:20-alpine
 
+LABEL io.modelcontextprotocol.server.name="io.github.ApatheticMioz/clawguard"
+
 COPY bin/ /app/bin/
 COPY src/ /app/src/
 COPY package.json /app/

@@ -1,0 +1,21 @@
+name: ci
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: unit tests
+        run: node test/run.js
+      - name: self-scan (repo must be clean)
+        run: |
+          node bin/clawguard.js --no-color --path .
+          echo "self-scan exit=$?"
+      - name: mcp server smoke
+        run: |
+          printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"scan","arguments":{}}}' | node bin/clawguard-mcp.js | head -c 400

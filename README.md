@@ -119,6 +119,7 @@ Fails the job on findings; the markdown report is attached to the job summary.
 | CG014 | MED | `--dangerously-skip-permissions` / `--yolo` / bypassPermissions |
 | CG015 | MED | wildcard permission grant (`allow: ["*"]`) |
 | CG016 | INFO | MCP server URL not localhost-bound |
+| CG017 | MED | skill shells out to an unpinned package (npx/uvx/bunx) |
 
 The [rulebook page](https://apatheticmioz.github.io/clawguard/#rules) renders this same table from the same source as the scanner.
 

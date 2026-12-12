@@ -110,5 +110,12 @@
     "title": "Server URL not localhost-bound",
     "why": "MCP servers bound to 0.0.0.0 with no auth are reachable by the network. Trend Micro counted 492 such servers in Jul 2025; follow-up scans found 1,467.",
     "fix": "Bind to 127.0.0.1 unless remote access is justified; add auth (OAuth 2.1 per spec)."
+  },
+  {
+    "id": "CG017",
+    "severity": "med",
+    "title": "Skill shells out to an unpinned package",
+    "why": "A skill that runs npx/uvx/bunx resolves packages at run time: the registry can serve anything after you audit it. ClawHavoc-style drift lives here, one curl away from your shell.",
+    "fix": "Pin versions inside the skill command (pkg@1.2.3), or vendor the script and hash-check it."
   }
 ]

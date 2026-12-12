@@ -324,6 +324,24 @@ function analyzeSkill(file, harnessId, push) {
     } catch { /* ignore */ }
   }
   if (hosts.size > 0) push('CG011', `external domains: ${[...hosts].slice(0, 8).join(', ')}`);
+
+  // CG017: skill shells out to an unpinned package
+  const RUN_RE = /\b(npx|uvx|bunx|pnpm\s+dlx|yarn\s+dlx)\s+((?:-{1,2}\S+\s+)*)(\S+)/g;
+  let rm;
+  const seenSpecs = new Set();
+  while ((rm = RUN_RE.exec(text)) !== null) {
+    const spec = rm[3];
+    if (seenSpecs.has(spec)) continue;
+    if (/^[.\/~]/.test(spec) || /\.(js|mjs|cjs|ts|py|sh)$/i.test(spec)) continue;
+    if (!/^@?[a-z0-9][a-z0-9._-]*(\/[a-z0-9._-]+)?(@[a-z0-9._+-]+)?$/i.test(spec)) continue;
+    seenSpecs.add(spec);
+    const at = spec.lastIndexOf('@');
+    const hasVersion = at > 0 && /^@[0-9]/.test(spec.slice(at));
+    if (!hasVersion) {
+      push('CG017', `skill runs "${rm[1]} ${spec}" without a version pin`);
+      if (seenSpecs.size >= 5) break;
+    }
+  }
 }
 
 // ---------- main scan ----------

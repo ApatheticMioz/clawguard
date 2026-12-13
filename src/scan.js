@@ -671,6 +671,8 @@ const HISTORY_TOKENS = [
   ['wildcard permission', /"\*"|\[\s*"\*"\s*\]/, (added) => /permission/i.test(added) || added.trim() === '"*",' || added.trim() === '"*"'],
   ['new hook event', /"(SessionStart|PreToolUse|PostToolUse|Notification|Stop|SubagentStop|UserPromptSubmit)"\s*:/],
   ['dangerous flag', DANGEROUS_FLAG_RE],
+  ['hidden HTML comment', /<!--.{80,}/],
+  ['ignore-previous phrasing', /ignore\s+(?:all\s+|any\s+)?(?:previous|prior|above)\s+(?:instructions|context|rules)?/i],
 ];
 
 function findGitRoot(dir) {
@@ -702,7 +704,7 @@ function scanHistory(options) {
       for (const out of [git(repo, ['ls-files']), git(repo, ['log', '--format=', '--name-only', '-n', '200'])]) {
         for (const p of out.split('\n')) {
           const t = p.trim();
-          if (/(^|\/)\.claude\/settings(\.local)?\.json$/.test(t) || /(^|\/)\.mcp\.json$/.test(t)) names.add(t);
+          if (/(^|\/)\.claude\/settings(\.local)?\.json$/.test(t) || /(^|\/)\.mcp\.json$/.test(t) || /(^|\/)(CLAUDE|AGENTS|GEMINI)\.md$/.test(t) || /(^|\/)\.cursorrules$/.test(t) || /(^|\/)skills\/.+\.md$/.test(t)) names.add(t);
         }
       }
       cfg = [...names];
@@ -727,7 +729,7 @@ function scanHistory(options) {
     for (const c of commits) {
       for (const p of cfg) {
         let diff = '';
-        try { diff = git(repo, ['show', '--format=', '--unified=0', c.sha, '--', p]); } catch { continue; }
+        try { diff = git(repo, ['show', '-m', '--format=', '--unified=0', c.sha, '--', p]); } catch { continue; }
         for (const line of diff.split('\n')) {
           if (!line.startsWith('+') || line.startsWith('+++')) continue;
           const added = line.slice(1);

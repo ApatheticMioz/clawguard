@@ -2,6 +2,16 @@
 
 All notable changes to this project. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.10.0] - 2026-12-13
+
+- CG020 history audit now replays instruction docs (CLAUDE.md / AGENTS.md /
+  GEMINI.md / .cursorrules) and every skill markdown file, not just settings
+  and .mcp.json - a hidden comment or "ignore previous" phrasing introduced
+  in an old commit and deleted later is now caught.
+- History replay walks merge commits (`git show -m`) instead of skipping them.
+- New history tokens: hidden HTML comments over 80 chars, ignore-previous
+  phrasing.
+
 ## [0.9.1] - 2026-12-13
 
 - `--no-home`: skip home-level harness configs so CI results do not depend on

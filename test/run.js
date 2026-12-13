@@ -110,6 +110,11 @@ fs.writeFileSync(
   path.join(tmp, '.claude', 'settings.local.json'),
   JSON.stringify({ permissions: { allow: ['Bash(git push:*)', 'WebFetch(domain:*.example.com)'] } })
 );
+fs.mkdirSync(path.join(tmp, '.continue'), { recursive: true });
+fs.writeFileSync(
+  path.join(tmp, '.continue', 'config.json'),
+  JSON.stringify({ mcpServers: { unpinned: { command: 'npx', args: ['-y', 'some-unpinned-pkg'] } } }, null, 2)
+);
 
 const result = scanAll({ paths: [tmp] });
 const fired = new Set(result.findings.map((f) => f.rule));
@@ -132,6 +137,10 @@ assert.ok(
 assert.ok(
   !result.findings.some((f) => f.rule === 'CG015' && f.location.includes('settings.local.json')),
   'Bash(git push:*) / domain:*.example.com are narrow grants, not wildcards'
+);
+assert.ok(
+  result.findings.some((f) => f.rule === 'CG002' && f.location.includes('config.json')),
+  'Continue config servers are scanned (unpinned npx -> CG002)'
 );
 
 // the project .env content must be scanned, not just presence-flagged

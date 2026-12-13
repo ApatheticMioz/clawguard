@@ -114,6 +114,31 @@ const HARNESSES = [
     skills: [],
   },
   {
+    id: 'windsurf',
+    label: 'Windsurf',
+    configs: [
+      path.join(home, '.codeium', 'windsurf', 'mcp_config.json'),
+      path.join(appdata, 'Windsurf', 'mcp_config.json'),
+    ],
+    skills: [],
+  },
+  {
+    id: 'continue',
+    label: 'Continue',
+    configs: [path.join(home, '.continue', 'config.json')],
+    skills: [],
+  },
+  {
+    id: 'zed',
+    label: 'Zed',
+    configs: [
+      path.join(xdgConfig, 'zed', 'settings.json'),
+      path.join(home, 'Library', 'Application Support', 'Zed', 'settings.json'),
+      path.join(appdata, 'Zed', 'settings.json'),
+    ],
+    skills: [],
+  },
+  {
     id: 'agents',
     label: 'Generic agents dir (~/.agents)',
     configs: [],
@@ -149,6 +174,8 @@ function projectConfigs(baseDir) {
     path.join(baseDir, 'opencode.json'),
     path.join(baseDir, 'opencode.jsonc'),
     path.join(baseDir, '.codex', 'config.toml'),
+    path.join(baseDir, '.continue', 'config.json'),
+    path.join(baseDir, '.zed', 'settings.json'),
   ];
 }
 

@@ -2,6 +2,13 @@
 
 All notable changes to this project. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.14.0] - 2026-12-13
+
+- Three harnesses join the scan: Windsurf (~/.codeium/windsurf/mcp_config.json),
+  Continue (~/.continue/config.json, project .continue/config.json), and Zed
+  (settings.json with context_servers). 17 harnesses now; the roadmap line in
+  the README is closed.
+
 ## [0.13.1] - 2026-12-13
 
 - `apiKeyHelper` is now treated as a shell channel: a curl-piped helper raises

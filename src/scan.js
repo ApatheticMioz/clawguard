@@ -29,6 +29,8 @@ const PROJECT_MAP = [
   { re: /\.cursor[\\/]mcp\.json$/, id: 'cursor' },
   { re: /opencode\.jsonc?$/, id: 'opencode' },
   { re: /\.codex[\\/]config\.toml$/, id: 'codex' },
+  { re: /\.continue[\\/]config\.json$/, id: 'continue' },
+  { re: /\.zed[\\/]settings\.json$/, id: 'zed' },
 ];
 
 // ---------- small helpers ----------

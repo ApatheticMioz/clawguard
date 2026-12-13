@@ -103,6 +103,11 @@ This repo doubles as a Claude Code plugin marketplace. In Claude Code:
 /plugin install clawguard@apatheticmioz-clawguard
 ```
 
+The plugin ships a function-hooks module (`hooks/`): with function hooks
+enabled, any Bash tool call that pipes a remote script into a shell
+(`curl ... | sh`, `wget ... | bash`) is denied before it runs — the CG008
+rule enforced live, not just reported after the fact.
+
 The plugin ships the `clawguard` skill, so your agent can audit its own
 workspace on request; the CLI and MCP server below work the same either way.
 

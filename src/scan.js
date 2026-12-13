@@ -271,6 +271,16 @@ function analyzeSettings(obj, harnessId, location, push) {
     push('CG005', `auto-approve/yolo mode enabled globally`);
   }
 
+  // apiKeyHelper is a shell command Claude Code executes for every key fetch
+  if (typeof obj.apiKeyHelper === 'string' && obj.apiKeyHelper) {
+    if (CURL_PIPE_RE.test(obj.apiKeyHelper)) {
+      push('CG008', `apiKeyHelper pipes remote content into a shell: "${snippet(obj.apiKeyHelper, 90)}"`);
+    }
+    if (DANGEROUS_FLAG_RE.test(obj.apiKeyHelper)) {
+      push('CG014', `apiKeyHelper contains a dangerous permission flag`);
+    }
+  }
+
   // permissions
   const perms = obj.permissions;
   if (perms && typeof perms === 'object') {

@@ -2,6 +2,12 @@
 
 All notable changes to this project. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.13.1] - 2026-12-13
+
+- `apiKeyHelper` is now treated as a shell channel: a curl-piped helper raises
+  CG008, a dangerous-flag helper raises CG014 (Claude Code executes it for
+  every key fetch).
+
 ## [0.13.0] - 2026-12-13
 
 - Castor (Rust MCP microkernel) is a scanned harness: `~/.castor/config.json`

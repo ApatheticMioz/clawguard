@@ -2,6 +2,23 @@
 
 All notable changes to this project. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.15.1] - 2026-12-13
+
+- Container is now dual-purpose: `docker run -i <image>` is a valid MCP stdio
+  server, explicit args (`--version`, `--path …`, `clawguard-mcp`) run the CLI,
+  and the GitHub Action flow only triggers under Actions or with `INPUT_PATH`.
+  Previously the entrypoint was Action-only, so the OCI package could not be
+  used as a plain MCP server.
+- `server.json` OCI pin now tracks the released image tag (was `0.8.0` while the
+  manifest said `0.15.0`).
+- All shipped manifests (package, claude plugin, marketplace, codex plugin,
+  gemini extension, server.json) are asserted equal to `package.json` version in
+  the test suite, along with the OCI tag — silent version drift is now a failing
+  test.
+- README: new "Permissions: what it reads and what it runs" section. The MCP
+  `scan` tool only reads config files and returns findings; only the opt-in CLI
+  `--probe` ever executes the servers declared in your configs.
+
 ## [0.15.0] - 2026-12-13
 
 - Claude Code function-hooks module (`hooks/`): denies curl/wget-piped shell

@@ -34,11 +34,18 @@
   "files": [
     "bin",
     "src",
+    "hooks",
     "gemini-extension.json",
+    "cordis.patch.yml",
     "README.md",
     "CHANGELOG.md",
     "LICENSE"
   ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
   "engines": {
     "node": ">=18"
   },

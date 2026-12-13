@@ -2,6 +2,14 @@
 
 All notable changes to this project. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.8.1] - 2026-12-13
+
+- Repo hygiene pass driven by the HOL plugin scanner: GitHub Actions pinned
+  to full commit SHAs, dependabot config added, lockfile committed, test
+  fixtures switched to obviously-synthetic placeholder secrets.
+- package.json gains `main` + an `exports` map (`./server` -> the MCP
+  entry) so plugin marketplaces (Kilo) can resolve a server target.
+
 ## [0.8.0] - 2026-12-13
 
 - CG026: live probe now flags MCP tool descriptions that carry imperative

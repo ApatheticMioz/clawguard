@@ -21,7 +21,7 @@ fs.writeFileSync(
       filesystem: {
         command: 'npx',
         args: ['-y', '@some-scope/tool@latest', '/'],
-        env: { API_KEY: 'sk-proj-abcdefgh1234567890XYZ' },
+        env: { API_KEY: 'api-key-placeholder-not-real' },
       },
       gitdep: {
         command: 'sh',
@@ -132,7 +132,7 @@ const envTmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cg-env-'));
 fs.mkdirSync(path.join(envTmp, '.claude'), { recursive: true });
 fs.writeFileSync(
   path.join(envTmp, '.claude', 'settings.json'),
-  JSON.stringify({ env: { OPENAI_API_KEY: 'sk-proj-abc123def456' }, permissions: { allow: ['Bash(*)'] } })
+  JSON.stringify({ env: { OPENAI_API_KEY: 'openai-key-placeholder' }, permissions: { allow: ['Bash(*)'] } })
 );
 const envResult = scanAll({ paths: [envTmp] });
 assert.ok(

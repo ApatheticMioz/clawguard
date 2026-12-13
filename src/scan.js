@@ -159,10 +159,15 @@ function checkFilesystem(name, command, args, push) {
       return;
     }
   }
-  const homeVariants = new Set([home, home.replace(/\\/g, '/'), '~', '$HOME', '%USERPROFILE%']);
+  const homePrefixRe = /^(~|\$HOME|\$\{HOME\}|%USERPROFILE%)([\/\\]|$)/;
   for (const a of args) {
-    if (typeof a === 'string' && homeVariants.has(a)) {
+    if (typeof a !== 'string') continue;
+    if (homePrefixRe.test(a) || a === home || a === home.replace(/\\/g, '/')) {
       push('CG004', `filesystem server rooted at the home directory — everything under it is readable`);
+      return;
+    }
+    if (a === '..' || /([\/\\])\.\.([\/\\]|$)/.test(a)) {
+      push('CG004', `filesystem server rooted above the working tree ("${a}") — parent-level access`);
       return;
     }
   }
@@ -510,6 +515,7 @@ function analyzeSkill(file, harnessId, push) {
 
 function scanAll(options) {
   const opts = options || {};
+  const noHome = !!opts.noHome;
   const paths = (opts.paths && opts.paths.length ? opts.paths : [process.cwd()]).map((p) => path.resolve(p));
 
   const findings = [];
@@ -593,7 +599,7 @@ function scanAll(options) {
   };
 
   // global harness configs + skills
-  for (const h of HARNESSES) {
+  for (const h of noHome ? [] : HARNESSES) {
     for (const f of h.configs) scanConfigFile(f, h.id);
     for (const root of h.skills) {
       if (!dirExists(root)) continue;
@@ -608,7 +614,7 @@ function scanAll(options) {
   }
 
   // home-level instruction docs (CG024)
-  for (const f of HOME_INSTRUCTION_DOCS) {
+  for (const f of noHome ? [] : HOME_INSTRUCTION_DOCS) {
     if (!fs.existsSync(f)) continue;
     analyzeInstructionDoc(f, (rule, detail) => push(rule, 'Home', rel(f), detail));
   }
@@ -636,7 +642,7 @@ function scanAll(options) {
   }
 
   // plaintext credential stores
-  if (dirExists(path.join(home, '.openclaw', 'credentials'))) {
+  if (!noHome && dirExists(path.join(home, '.openclaw', 'credentials'))) {
     push('CG012', 'OpenClaw', rel(path.join(home, '.openclaw', 'credentials')), 'plaintext credentials directory present');
   }
   for (const envPath of [path.join(home, '.openclaw', '.env'), path.join(home, '.clawdbot', '.env')]) {

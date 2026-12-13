@@ -21,6 +21,7 @@ Options:
   --base <ref>    With --history: only commits since <ref> (PR mode)
   --probe         Spawn stdio MCP servers, hash tool definitions (CG021)
   --ignore <file> Suppressions file (default: ./.clawguardignore if present)
+  --no-home       Skip home-level harness configs (CI determinism)
   --strict        Exit 1 on ANY finding (default: exit 1 on HIGH only)
   --fail-on <lvl> Exit 1 at or above <lvl> (high|med|info|none)
   --no-color      Disable ANSI colors
@@ -33,7 +34,6 @@ Exit codes:
   1  at least one HIGH finding (or any finding with --strict)
   2  usage or unreadable-baseline error
   3  new findings since the --diff baseline (drift gate)
-  2  usage error
 
 Docs: https://apatheticmioz.github.io/clawguard/
 `;
@@ -69,6 +69,7 @@ function parseArgs(argv) {
     else if (a === '--base') opts.base = argv[++i] || null;
     else if (a === '--probe') opts.probe = true;
     else if (a === '--ignore') opts.ignore = argv[++i] || null;
+    else if (a === '--no-home') opts.noHome = true;
     else if (a === '--sarif') opts.sarif = true;
     else if (a === '--fail-on') opts.failOn = argv[++i] || 'high';
     else if (a === '--md') opts.md = argv[++i] || 'clawguard-report.md';
@@ -98,7 +99,7 @@ function main() {
     process.exit(0);
   }
 
-  const result = scanAll({ paths: opts.paths });
+  const result = scanAll({ paths: opts.paths, noHome: !!opts.noHome });
 
   if (opts.failOn && !['high', 'med', 'info', 'none'].includes(opts.failOn)) {
     process.stderr.write(`clawguard: --fail-on expects high|med|info|none, got "${opts.failOn}"\n`);
@@ -123,7 +124,7 @@ function main() {
   // Baselines (--save) record PRE-suppression findings so narrowing the ignore
   // file later does not masquerade as new drift.
   const preSuppression = result.findings;
-  const supFile = opts.ignore || (require('fs').existsSync('.clawguardignore') ? '.clawguardignore' : null);
+  const supFile = opts.ignore || ['.clawguardignore', ...opts.paths.map((p) => require('path').join(p, '.clawguardignore'))].find((f) => require('fs').existsSync(f)) || null;
   if (supFile) {
     const { loadSuppressions, applySuppressions } = require('../src/suppress');
     const { entries, file } = loadSuppressions(supFile);

@@ -2,6 +2,14 @@
 
 All notable changes to this project. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.9.1] - 2026-12-13
+
+- `--no-home`: skip home-level harness configs so CI results do not depend on
+  the runner's `~` (verified: 0 home-harness findings with the flag on).
+- CG004 now catches home-rooted args with prefixes (`~/x`, `${HOME}/x`) and
+  working-tree parents (`..`), not just bare home variants.
+- Default `.clawguardignore` discovery also looks next to the scanned paths.
+
 ## [0.9.0] - 2026-12-13
 
 - Wider scan surfaces: `.cursorrules`, `.windsurfrules`, `.github/copilot-instructions.md`,

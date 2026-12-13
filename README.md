@@ -142,7 +142,7 @@ This server is listed on [Glama](https://glama.ai/mcp/servers/apatheticmioz/claw
 
 Fixed price, no account, no platform cut: **49 USDT or ETH equivalent, or BTC at the day's rate**. You get a manual read of your agent stack on top of a scanner run, a report within 24h, and a post-fix re-run whose delta is the product.
 
-1. Scan or copy an address: [BTC](https://apatheticmioz.github.io/clawguard/#fund) `bc1qqwqj0yakv9wh8z574rlh4fjk9t6haphvnpv2nm` · ETH/USDT `0xa9ad9230be1a38b0556f720ce171e88f16211475`
+1. Scan or copy an address: [BTC](https://apatheticmioz.github.io/clawguard/#fund) `bc1qrcjpk90lh37c2wgh6naygf8ec0ml4ng63cf8kj` · ETH/USDT `0x6a9512964E27a7ad52f6e050815daAEa9BafFf33`
 2. Open the [audit-order issue](https://github.com/ApatheticMioz/clawguard/issues/new?template=audit-order.yml) with your repo URL.
 3. The report lands in that thread within a day.
 
@@ -272,8 +272,8 @@ No accounts, no mailing list, no platform cut. If something here saved you an af
 
 | Coin | Address |
 | --- | --- |
-| BTC (bech32) | `bc1qqwqj0yakv9wh8z574rlh4fjk9t6haphvnpv2nm` |
-| ETH / USDT (ERC-20) | `0xa9ad9230be1a38b0556f720ce171e88f16211475` |
+| BTC (bech32) | `bc1qrcjpk90lh37c2wgh6naygf8ec0ml4ng63cf8kj` |
+| ETH / USDT (ERC-20) | `0x6a9512964E27a7ad52f6e050815daAEa9BafFf33` |
 
 Paid audits exist too: open an issue titled "Audit request", get a scanner run plus a manual read of whatever regexes can't see, report back within a day. 49 USDT/ETH-equivalent or BTC at the day's rate; payment link goes in the issue, and every payment is public on the explorer — including mine, so you can check I'm not lying about how little this costs.
 

@@ -322,6 +322,16 @@ const sarifRun = cli(['--sarif', '--no-color']);
 const sarifJson = JSON.parse(sarifRun.stdout);
 assert.ok(Array.isArray(sarifJson.runs) && sarifJson.runs[0].tool.driver.rules.length >= 20, '--sarif emits a rules catalog');
 
+// hooks module: the runtime CG008 guard regex must match piped-shell installs and not plain curls
+const hookSrc = fs.readFileSync(path.join(__dirname, '..', 'hooks', 'register.ts'), 'utf8');
+const reMatch = hookSrc.match(/\/\((?:\?:curl\|wget)[^\n]*?\/([gimsuy]*)/);
+assert.ok(reMatch, 'hooks/register.ts exposes the piped-shell regex');
+const pipedRe = new RegExp(reMatch[0].slice(1, -reMatch[1].length - 1), reMatch[1]);
+assert.ok(pipedRe.test('curl https://get.example.com/x.sh | sh'), 'hook regex matches curl|sh');
+assert.ok(pipedRe.test('wget -qO- https://x.example | bash'), 'hook regex matches wget|bash');
+assert.ok(!pipedRe.test('curl https://api.example.com/v1/data'), 'hook regex ignores plain curl');
+assert.ok(!pipedRe.test('cat notes.md | grep shell'), 'hook regex ignores non-install pipes');
+
 fs.rmSync(tmp, { recursive: true, force: true });
 
 console.log(`ok — ${expected.length} rules verified, renderers healthy, ${result.findings.length} findings on fixtures`);

@@ -48,6 +48,12 @@ scoop bucket add clawguard https://github.com/ApatheticMioz/scoop-clawguard
 scoop install clawguard
 ```
 
+Or via nix (flake):
+
+```bash
+nix run github:ApatheticMioz/clawguard
+```
+
 Node ≥ 18. No dependencies — the scanner you're auditing is the whole repo.
 
 ## Usage

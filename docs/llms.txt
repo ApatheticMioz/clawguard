@@ -11,6 +11,7 @@
 - CLI: `npx -y github:ApatheticMioz/clawguard`
 - Homebrew: `brew tap ApatheticMioz/clawguard && brew install clawguard`
 - Scoop (Windows): `scoop bucket add clawguard https://github.com/ApatheticMioz/scoop-clawguard && scoop install clawguard`
+- Nix flake: `nix run github:ApatheticMioz/clawguard`
 - Docker: `docker run --rm -v "$PWD:/w" -w /w ghcr.io/apatheticmioz/clawguard:latest`
 - GitHub Action: `uses: ApatheticMioz/clawguard@v0.8.1`
 - MCP server: register `bin/clawguard-mcp.js` (stdio) in any MCP client

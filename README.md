@@ -34,6 +34,13 @@ Or run without installing:
 npx github:ApatheticMioz/clawguard
 ```
 
+Or via Homebrew (tap):
+
+```bash
+brew tap ApatheticMioz/clawguard
+brew install clawguard
+```
+
 Node ≥ 18. No dependencies — the scanner you're auditing is the whole repo.
 
 ## Usage

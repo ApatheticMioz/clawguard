@@ -2,6 +2,12 @@
 
 All notable changes to this project. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.14.1] - 2026-12-13
+
+- Deduplicated the harness registry: windsurf/continue/zed were listed twice
+  (17 entries, 14 real harnesses); scans and counts now agree.
+- README scan matrix gains the Castor row; site harness stat corrected to 14.
+
 ## [0.14.0] - 2026-12-13
 
 - Three harnesses join the scan: Windsurf (~/.codeium/windsurf/mcp_config.json),

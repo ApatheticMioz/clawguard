@@ -133,6 +133,7 @@ const HARNESSES = [
     label: 'Zed',
     configs: [
       path.join(xdgConfig, 'zed', 'settings.json'),
+      path.join(home, '.zed', 'settings.json'),
       path.join(home, 'Library', 'Application Support', 'Zed', 'settings.json'),
       path.join(appdata, 'Zed', 'settings.json'),
     ],
@@ -143,24 +144,6 @@ const HARNESSES = [
     label: 'Generic agents dir (~/.agents)',
     configs: [],
     skills: [path.join(home, '.agents', 'skills')],
-  },
-  {
-    id: 'windsurf',
-    label: 'Windsurf',
-    configs: [path.join(home, '.codeium', 'windsurf', 'mcp_config.json')],
-    skills: [],
-  },
-  {
-    id: 'continue',
-    label: 'Continue',
-    configs: [path.join(home, '.continue', 'config.json')],
-    skills: [],
-  },
-  {
-    id: 'zed',
-    label: 'Zed',
-    configs: [path.join(home, '.zed', 'settings.json')],
-    skills: [],
   },
 ];
 

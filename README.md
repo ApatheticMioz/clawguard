@@ -41,6 +41,13 @@ brew tap ApatheticMioz/clawguard
 brew install clawguard
 ```
 
+Or on Windows via scoop:
+
+```bash
+scoop bucket add clawguard https://github.com/ApatheticMioz/scoop-clawguard
+scoop install clawguard
+```
+
 Node ≥ 18. No dependencies — the scanner you're auditing is the whole repo.
 
 ## Usage

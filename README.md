@@ -240,6 +240,7 @@ Overlap in this space is real; stating it plainly is cheaper than being caught b
 | `snyk/agent-scan` (ex-Invariant `mcp-scan`) | probes live MCP servers, analyzes tool descriptions with guardrails | static on-disk audit of what configs *say*; `--probe` hashes tool definitions to catch silent redefinition (change, not meaning); no API keys by default; CI exit codes |
 | `geiger` | machine-wide inventory, exposure labels, credential shapes, drift alarm (`--diff` + `--strict`) | content rules on skill *text* (curl-pipe-bash, base64 payloads, hidden comments, unpinned packages), SARIF output, `--fail-on` thresholds, MCP-server form |
 | `agent-audit` | forensic audit, 296 bundled rules, optional LLM cross-verification | zero dependencies, deterministic, no LLM required to run |
+| `joergmichno/clawguard-mcp` (name collision) | regex prompt-injection shield for live agent traffic | different layer: this repo audits on-disk agent infrastructure (configs, MCP defs, skills), not in-flight prompts; both can run side by side |
 | NVIDIA `SkillSpector` / Cisco `skill-scanner` | pre-install scanning of a single skill | post-install, whole-machine audit including harness configs and MCP definitions |
 
 The defensible slice is the combination: a zero-dependency, local-first, content-level

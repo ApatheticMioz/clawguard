@@ -30,6 +30,7 @@
     "websiteURL": "https://apatheticmioz.github.io/clawguard/",
     "privacyPolicyURL": "https://github.com/ApatheticMioz/clawguard",
     "termsOfServiceURL": "https://github.com/ApatheticMioz/clawguard/blob/main/LICENSE",
-    "brandColor": "#2563EB"
+    "brandColor": "#2563EB",
+    "composerIcon": "./assets/icon-512.png"
   }
 }

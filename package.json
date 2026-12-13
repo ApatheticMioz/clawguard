@@ -35,6 +35,7 @@
     "bin",
     "src",
     "hooks",
+    "assets",
     "gemini-extension.json",
     "cordis.patch.yml",
     "README.md",

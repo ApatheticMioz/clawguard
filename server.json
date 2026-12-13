@@ -13,7 +13,7 @@
   "packages": [
     {
       "registryType": "oci",
-      "identifier": "ghcr.io/apatheticmioz/clawguard:0.8.0",
+      "identifier": "ghcr.io/apatheticmioz/clawguard:0.15.0",
       "transport": {
         "type": "stdio"
       },
@@ -23,7 +23,7 @@
   "tools": [
     {
       "name": "scan",
-      "description": "Audit AI agent infrastructure on disk: harness configs, MCP server definitions, and SKILL.md skills. 26 rules mapped to 2026 incidents. Returns findings grouped by severity with fixes.",
+      "description": "Audit AI agent infrastructure on disk: harness configs, MCP server definitions, and SKILL.md skills. 26 rules mapped to 2026 incidents. Returns findings grouped by severity with fixes. Reads agent config files under the home directory and the given project path; findings are returned to the MCP client. No network calls and no telemetry. This tool never executes the servers it inspects.",
       "inputSchema": {
         "type": "object",
         "properties": {

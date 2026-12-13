@@ -187,6 +187,22 @@ To upload findings to GitHub code scanning:
 | Castor | `~/.castor/config.json` (base_url, launch/stop commands) | — |
 | Generic | — | `~/.agents/skills`, project `skills/` |
 
+## Permissions: what it reads and what it runs
+
+Plain statement of the boundary, because "a scanner that reads your agent configs" deserves one.
+
+**Reads (default, both CLI and the MCP `scan` tool):**
+- Agent config files under your home directory (the table above) and under the path you pass — `~/.claude`, `~/.codex`, `~/.cursor`, `~/.config/opencode`, `~/.openclaw`, and the project-level equivalents.
+- Skill directories and instruction docs it finds in those trees.
+- Git history of committed configs, if you ask for `--history`.
+- It reads files only. No writes, no network calls, no telemetry. Under the MCP server, findings are returned to the client that asked for them.
+
+**Runs (opt-in only):**
+- `--probe` starts the stdio MCP servers **declared in your configs** to hash their tool definitions, so a later change is detectable. This executes third-party code — it is off by default, and the MCP `scan` tool never does it.
+- Nothing else is executed. The scanner does not run skills, hooks, or install scripts it finds; it reads them.
+
+Use `--no-home` to restrict a run to the project directory only.
+
 ## The rules
 
 | Rule | Sev | Catches |

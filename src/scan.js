@@ -109,11 +109,34 @@ function extractServers(obj) {
 
 // ---------- analysis ----------
 
+// A wildcard grant is a bare "*" or a "*" at the start of the grant body:
+// Bash(*), *.  Narrow grants like Bash(git push:*) or WebFetch(domain:*.x.com)
+// carry a concrete prefix and are not flagged.
+function isWildcardGrant(e) {
+  const s = String(e).trim();
+  if (s === '*') return true;
+  const open = s.indexOf('(');
+  if (open < 0) return false;
+  const close = s.lastIndexOf(')');
+  const inner = close > open ? s.slice(open + 1, close) : s.slice(open + 1);
+  return inner === '*' || inner.startsWith('*');
+}
+
+// A secret-looking KEY only counts when the value could plausibly be one:
+// TOKEN_TTL=300 / AUTH_MODE=oauth / SECRET_STORE=vault are metadata, not keys.
+function isPlaintextSecret(k, v) {
+  if (SECRET_VAL_RE.test(v)) return true;
+  if (!SECRET_KEY_RE.test(k)) return false;
+  if (v.length < 12) return false;
+  return !/^(true|false|null|oauth|vault|none|auto|disabled|enabled|\d+)$/i.test(v);
+}
+
 function checkPinning(command, args, push) {
   const base = baseName(command);
   if (!RUNNERS.has(base)) return;
   for (const a of args) {
     if (typeof a !== 'string' || a.startsWith('-')) continue;
+    if (a === 'dlx') continue; // pnpm dlx / bunx-style runner word, not the package
     if (/^[.\/~]/.test(a) || /\.(js|mjs|cjs|ts|py|sh)$/i.test(a)) continue;
     if (!/^@?[a-z0-9][a-z0-9._-]*(\/[a-z0-9._-]+)?(@[a-z0-9._+-]+)?$/i.test(a)) continue;
     const at = a.lastIndexOf('@');
@@ -150,7 +173,7 @@ function checkEnvSecrets(def, push) {
   if (!env) return;
   for (const [k, v] of Object.entries(env)) {
     if (typeof v !== 'string' || !v) continue;
-    if (SECRET_KEY_RE.test(k) || SECRET_VAL_RE.test(v)) {
+    if (isPlaintextSecret(k, v)) {
       push('CG001', `env.${k} = ${mask(v)} stored in plaintext`);
     }
   }
@@ -232,7 +255,7 @@ function analyzeSettings(obj, harnessId, location, push) {
   if (perms && typeof perms === 'object') {
     for (const key of ['allow', 'ask']) {
       const arr = perms[key];
-      if (Array.isArray(arr) && arr.some((e) => e === '*' || String(e).includes('*'))) {
+      if (Array.isArray(arr) && arr.some(isWildcardGrant)) {
         push('CG015', `permissions.${key} contains a wildcard grant`);
       }
     }
@@ -245,7 +268,7 @@ function analyzeSettings(obj, harnessId, location, push) {
   if (obj.env && typeof obj.env === 'object' && !Array.isArray(obj.env)) {
     for (const [k, v] of Object.entries(obj.env)) {
       if (typeof v !== 'string' || !v) continue;
-      if (SECRET_KEY_RE.test(k) || SECRET_VAL_RE.test(v)) {
+      if (isPlaintextSecret(k, v)) {
         push('CG001', `env.${k} = ${mask(v)} stored in plaintext`);
       }
     }
@@ -283,7 +306,7 @@ function analyzeEnvFile(text, harnessId, location, push) {
     const [, key, rawVal] = m;
     const val = rawVal.replace(/^["']|["']$/g, '');
     if (!val || val.startsWith('#')) continue;
-    if (SECRET_KEY_RE.test(key) || SECRET_VAL_RE.test(val)) {
+    if (isPlaintextSecret(key, val)) {
       push('CG001', `${key} = ${mask(val)} stored in plaintext`);
     }
   }
@@ -311,7 +334,7 @@ function findSkillFiles(root, cap) {
       if (ent.name === 'node_modules' || ent.name.startsWith('.')) continue;
       const full = path.join(dir, ent.name);
       if (ent.isDirectory()) walk(full, depth + 1);
-      else if (/^skill\.md$/i.test(ent.name)) out.push(full);
+      else if (/\.md$/i.test(ent.name)) out.push(full);
     }
   })(root, 0);
   return out;

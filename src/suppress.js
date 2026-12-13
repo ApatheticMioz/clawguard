@@ -9,16 +9,18 @@ const fs = require('fs');
 function parseSuppressions(text) {
   const entries = [];
   for (const raw of String(text).split(/\r?\n/)) {
-    const line = raw.trim();
-    if (!line || line.startsWith('#')) continue;
+    const hash = raw.indexOf('#');
+    const line = (hash >= 0 ? raw.slice(0, hash) : raw).trim();
+    if (!line) continue;
     let rule = null;
     let glob = null;
-    if (line.includes(':')) {
-      const [r, g] = line.split(':');
-      rule = (r || '').trim() || null;
-      glob = g ? g.trim() : null;
+    const m = line.match(/^(CG\d+)\s*:\s*(.+)$/i);
+    if (m) {
+      // RULE:GLOB - anchored on the rule id so Windows paths (C:\foo) stay paths
+      rule = m[1].toUpperCase();
+      glob = m[2].trim();
     } else if (/^CG\d+$/i.test(line)) {
-      rule = line;
+      rule = line.toUpperCase();
     } else {
       // path-only entry: the whole line is a location glob
       glob = line;

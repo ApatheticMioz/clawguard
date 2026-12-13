@@ -155,14 +155,26 @@ function projectSkillRoots(baseDir) {
 }
 
 // Project-level instruction docs (the agent-facing markdown a human may never
-// see rendered: CLAUDE.md / AGENTS.md / GEMINI.md). The GitLab incident showed
-// hidden instructions living in exactly this channel.
+// see rendered: CLAUDE.md / AGENTS.md / GEMINI.md / .cursorrules / rules dirs).
+// The GitLab incident showed hidden instructions living in exactly this channel.
 function instructionDocs(baseDir) {
-  return [
+  const fs = require('fs');
+  const files = [
     path.join(baseDir, 'CLAUDE.md'),
     path.join(baseDir, 'AGENTS.md'),
     path.join(baseDir, 'GEMINI.md'),
+    path.join(baseDir, '.cursorrules'),
+    path.join(baseDir, '.windsurfrules'),
+    path.join(baseDir, '.github', 'copilot-instructions.md'),
   ];
+  for (const dir of ['.cursor/rules', '.claude/commands']) {
+    let entries = [];
+    try { entries = fs.readdirSync(path.join(baseDir, dir), { withFileTypes: true }); } catch { continue; }
+    for (const ent of entries) {
+      if (ent.isFile()) files.push(path.join(baseDir, dir, ent.name));
+    }
+  }
+  return files;
 }
 
 const HOME_INSTRUCTION_DOCS = [

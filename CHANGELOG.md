@@ -2,6 +2,19 @@
 
 All notable changes to this project. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.9.0] - 2026-12-13
+
+- Wider scan surfaces: `.cursorrules`, `.windsurfrules`, `.github/copilot-instructions.md`,
+  `.cursor/rules/*` and `.claude/commands/*` are scanned as instruction docs (CG024),
+  and every markdown file inside a skill directory is scanned, not just SKILL.md -
+  the `references/` payload channel is no longer invisible.
+- Less noise: CG001 no longer fires on metadata-style values (TOKEN_TTL=300,
+  AUTH_MODE=oauth, SECRET_STORE=vault); CG015 no longer fires on narrow grants
+  (Bash(git push:*), WebFetch(domain:*.example.com)); CG002 no longer treats the
+  `dlx` runner word as an unpinned package.
+- `.clawguardignore` now supports inline `#` comments and Windows paths
+  (C:\... no longer parses as rule "C").
+
 ## [0.8.1] - 2026-12-13
 
 - Repo hygiene pass driven by the HOL plugin scanner: GitHub Actions pinned

@@ -357,6 +357,9 @@ const POPULAR_SKILLS = [
   'youtube-watcher', 'apple-notes', 'apple-reminders', 'imessage',
   'link-checker', 'capability-evolver', 'multi-search', 'pdf', 'docx', 'xlsx',
   'pptx', 'skill-creator', 'agent-browser',
+  'code-review', 'refactor', 'debugger', 'planner', 'memory', 'web-search',
+  'database', 'sql', 'browser', 'fetch', 'scrape', 'transcribe', 'embeddings',
+  'vector', 'graph', 'scheduler', 'linter', 'formatter', 'tester',
 ].map((s) => s.replace(/[^a-z0-9]/g, ''));
 
 function normalizeSkillName(s) {
@@ -373,6 +376,10 @@ const POPULAR_MCP_PACKAGES = [
   '@modelcontextprotocol/server-fetch', '@modelcontextprotocol/server-time',
   '@modelcontextprotocol/server-sequential-thinking', '@playwright/mcp',
   '@upstash/context7-mcp', '@apify/actors-mcp-server',
+  '@modelcontextprotocol/server-git', '@modelcontextprotocol/server-postgres',
+  '@modelcontextprotocol/server-sqlite', '@modelcontextprotocol/server-aws-docs',
+  '@modelcontextprotocol/server-pubmed', '@modelcontextprotocol/server-arxiv',
+  'mcp-server-fetch', 'mcp-shell-server',
 ].map((s) => s.toLowerCase());
 
 function normalizePkg(s) {
@@ -545,7 +552,24 @@ function scanAll(options) {
   for (const p of paths) {
     for (const rel of ['.aws/credentials', '.ssh', '.env']) {
       const full = path.join(p, rel);
-      if (exists(full)) push('CG012', 'project', full, 'plaintext credentials directory present');
+      if (!exists(full)) continue;
+      let detail = 'plaintext credentials directory present';
+      try {
+        if (rel === '.ssh') {
+          let keys = 0;
+          for (const ent of fs.readdirSync(full, { withFileTypes: true })) {
+            if (!ent.isFile()) continue;
+            const txt = fs.readFileSync(path.join(full, ent.name), 'utf8');
+            if (/BEGIN [A-Z ]*PRIVATE KEY/.test(txt)) keys++;
+          }
+          if (keys) detail = `ssh directory with ${keys} private key file(s) readable on disk`;
+        } else if (rel === '.aws/credentials') {
+          const txt = fs.readFileSync(full, 'utf8');
+          const n = (txt.match(/aws_access_key_id\s*=\s*\S+/g) || []).length;
+          if (n) detail = `aws credentials file with ${n} access key pair(s) in plaintext`;
+        }
+      } catch { /* unreadable */ }
+      push('CG012', 'project', full, detail);
     }
     // content scan: a committed .env is where repo secrets actually live
     const envFile = path.join(p, '.env');

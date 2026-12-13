@@ -2,6 +2,17 @@
 
 All notable changes to this project. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.11.0] - 2026-12-13
+
+- CG012 now reads its subjects: `.ssh` directories report the number of
+  private-key files, `.aws/credentials` reports access-key pairs, instead of a
+  bare "directory present".
+- Typosquat coverage widened: 20 more popular skill names and 8 more popular
+  MCP packages behind CG023/CG025.
+- CLI contract tests: `--save` writes the baseline, `--diff` exits 3 on drift
+  and not otherwise, `--sarif` emits a SARIF 2.1.0 catalog with the full rule
+  set - all exercised against a real fixture repo.
+
 ## [0.10.0] - 2026-12-13
 
 - CG020 history audit now replays instruction docs (CLAUDE.md / AGENTS.md /

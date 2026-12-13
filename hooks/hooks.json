@@ -1,0 +1,4 @@
+{
+  "description": "ClawGuard runtime guard: denies curl-piped shell commands (the CG008 rule, enforced live)",
+  "modules": ["./register.ts"]
+}

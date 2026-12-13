@@ -2,6 +2,11 @@
 
 All notable changes to this project. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.15.0] - 2026-12-13
+
+- Claude Code function-hooks module (`hooks/`): denies curl/wget-piped shell
+  commands at runtime (the CG008 rule enforced live, not just statically).
+
 ## [0.14.2] - 2026-12-13
 
 - VS Code's project-level `.vscode/mcp.json` is now scanned (servers surface

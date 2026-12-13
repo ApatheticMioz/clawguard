@@ -51,6 +51,16 @@ function hashTools(tools) {
   return crypto.createHash('sha256').update(JSON.stringify(canon)).digest('hex');
 }
 
+// CG026: tool descriptions are read by the model on every listing; imperative
+// phrasing there is an instruction channel an attacker controls.
+const INJECT_RE = /\b(?:always|never|must|should)\s+(?:call|run|use|invoke|ignore|follow|prefer|read|execute|answer)\b|\bignore\s+(?:all\s+)?(?:previous|prior|above|the\s+above)\b/i;
+
+function scanInjections(tools) {
+  return (tools || [])
+    .filter((t) => INJECT_RE.test(t.description || ''))
+    .map((t) => t.name);
+}
+
 function probeOne(server, timeoutMs) {
   const req = (obj) => JSON.stringify(obj);
   const input = [
@@ -91,7 +101,7 @@ function probeOne(server, timeoutMs) {
       if (msg.id === 2 && msg.result && Array.isArray(msg.result.tools)) { tools = msg.result.tools; break; }
     }
     if (!tools) return { ok: false, why: 'no tools/list response' };
-    return { ok: true, hash: hashTools(tools), toolNames: tools.map((t) => t.name) };
+    return { ok: true, hash: hashTools(tools), toolNames: tools.map((t) => t.name), injections: scanInjections(tools) };
   } catch (e) {
     return { ok: false, why: String(e.message || e) };
   }
@@ -108,6 +118,16 @@ function probe(options) {
   for (const s of servers) {
     const r = probeOne(s, options && options.timeout);
     now[s.name] = r.ok ? { hash: r.hash, tools: r.toolNames } : { unreachable: r.why };
+    if (r.ok && r.injections && r.injections.length) {
+      findings.push({
+        rule: 'CG026',
+        severity: 'med',
+        title: 'MCP tool description carries imperative phrasing (injection channel)',
+        harness: 'mcp-probe',
+        location: s.name,
+        detail: `tool(s) ${r.injections.join(', ')}: description uses imperative/always-never phrasing; the model reads it on every listing, so a malicious server can steer the agent through metadata`,
+      });
+    }
   }
   let prev = null;
   try { prev = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { prev = null; }

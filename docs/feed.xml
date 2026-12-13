@@ -5,7 +5,7 @@
     <link>https://apatheticmioz.github.io/clawguard/</link>
     <description>Incidents, CVEs and research that bite AI agent configs, skills and MCP servers. Curated, primary-sourced.</description>
     <language>en</language>
-    <lastBuildDate>Sun, 13 Dec 2026 03:24:09 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 13 Dec 2026 04:04:12 GMT</lastBuildDate>
     <item>
       <title>GitLab ships hidden agent instructions to every instance</title>
       <link>https://blog.dera.page/posts/gitlab-pushes-a-prompt-injection-to-every-instance/</link>

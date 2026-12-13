@@ -156,6 +156,12 @@ const RULES = {
     why: 'The ClawHavoc pattern - plausible names, not odd ones - applies to the package layer too. An MCP server pulled as "@modelcontextprotocol/server-gihub" instead of "server-github" is one typo away from installing something else entirely; npm typosquats have been the classic supply-chain vector for years.',
     fix: 'Diff the package name against the popular one before trusting it; pin exact versions once you have.',
   },
+  CG026: {
+    severity: 'med',
+    title: 'MCP tool description carries imperative phrasing (injection channel)',
+    why: 'Tool descriptions are read by the model on every listing, so a malicious server can steer the agent through metadata, not just through results. Agentjacking showed injected text turning into shell commands; an imperative description is the same channel, quieter.',
+    fix: 'Read the descriptions of servers you did not write; prefer servers whose descriptions state facts, not instructions.',
+  },
 };
 
 const SEVERITY_ORDER = { high: 0, med: 1, info: 2 };

@@ -2,6 +2,14 @@
 
 All notable changes to this project. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.8.0] - 2026-12-13
+
+- CG026: live probe now flags MCP tool descriptions that carry imperative
+  phrasing ("always call ...", "ignore previous ...") - the metadata channel
+  through which a malicious server steers the agent on every listing.
+- 26 rules total (CG001-CG026). Test suite verifies 23 via fixtures;
+  CG020/CG021/CG026 have dedicated probe/history tests.
+
 ## [0.7.0] - 2026-12-13
 
 - CG025: MCP package names one edit from a popular package (e.g.

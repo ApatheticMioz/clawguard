@@ -35,7 +35,7 @@ function handle(msg) {
           {
             name: 'scan',
             description:
-              'Audit AI agent infrastructure on disk: harness configs (Claude Code, Codex, Cursor, OpenCode, Cline, Gemini, Copilot, Aider, OpenClaw, Windsurf, Continue, Zed), MCP server definitions, and SKILL.md skills. 25 rules mapped to 2026 incidents. Returns findings grouped by severity with fixes.',
+              'Audit AI agent infrastructure on disk: harness configs (Claude Code, Codex, Cursor, OpenCode, Cline, Gemini, Copilot, Aider, OpenClaw, Windsurf, Continue, Zed), MCP server definitions, and SKILL.md skills. 26 rules mapped to 2026 incidents. Returns findings grouped by severity with fixes.',
             inputSchema: {
               type: 'object',
               properties: {

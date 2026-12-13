@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.ApatheticMioz/clawguard",
   "description": "Zero-dependency security scanner for AI agent configs, MCP servers, and skills.",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "repository": {
     "url": "https://github.com/ApatheticMioz/clawguard",
     "source": "github",
@@ -13,7 +13,7 @@
   "packages": [
     {
       "registryType": "oci",
-      "identifier": "ghcr.io/apatheticmioz/clawguard:0.7.0",
+      "identifier": "ghcr.io/apatheticmioz/clawguard:0.8.0",
       "transport": {
         "type": "stdio"
       },
@@ -23,7 +23,7 @@
   "tools": [
     {
       "name": "scan",
-      "description": "Audit AI agent infrastructure on disk: harness configs, MCP server definitions, and SKILL.md skills. 25 rules mapped to 2026 incidents. Returns findings grouped by severity with fixes.",
+      "description": "Audit AI agent infrastructure on disk: harness configs, MCP server definitions, and SKILL.md skills. 26 rules mapped to 2026 incidents. Returns findings grouped by severity with fixes.",
       "inputSchema": {
         "type": "object",
         "properties": {

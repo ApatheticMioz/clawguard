@@ -1,6 +1,6 @@
 {
   "name": "@apatheticmioz/clawguard",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Security scanner for AI agent harnesses, MCP servers, and skills. You gave your AI a shell — check what it can reach.",
   "bin": {
     "clawguard": "bin/clawguard.js",

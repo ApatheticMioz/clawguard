@@ -108,6 +108,12 @@ const HARNESSES = [
     skills: [path.join(home, '.openclaw', 'skills')],
   },
   {
+    id: 'castor',
+    label: 'Castor (Rust MCP microkernel)',
+    configs: [path.join(home, '.castor', 'config.json')],
+    skills: [],
+  },
+  {
     id: 'agents',
     label: 'Generic agents dir (~/.agents)',
     configs: [],

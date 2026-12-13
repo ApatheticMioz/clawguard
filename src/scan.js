@@ -232,6 +232,22 @@ function analyzeMcpServer(name, def, harnessId, location, push) {
   checkEnvSecrets(def, push);
 }
 
+// Castor's flat config: launch/stop commands are a shell channel and base_url
+// is the egress channel; both deserve the same scrutiny as hooks and MCP urls.
+function analyzeCastor(def, push) {
+  if (!def || typeof def !== 'object') return;
+  const base = typeof def.base_url === 'string' ? def.base_url : '';
+  if (base && !/^(https?:\/\/)?(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(\/\S*)?$/.test(base)) {
+    push('CG016', `castor engine endpoint is off-machine: ${snippet(base, 80)}`);
+  }
+  for (const key of ['launch_command', 'stop_command']) {
+    const cmd = typeof def[key] === 'string' ? def[key] : '';
+    if (!cmd) continue;
+    if (CURL_PIPE_RE.test(cmd)) push('CG008', `castor ${key} pipes remote content into a shell: "${snippet(cmd, 90)}"`);
+    if (DANGEROUS_FLAG_RE.test(cmd)) push('CG014', `castor ${key} contains a dangerous permission flag`);
+  }
+}
+
 function analyzeSettings(obj, harnessId, location, push) {
   if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return;
 
@@ -619,6 +635,7 @@ function scanAll(options) {
         void before;
       }
       analyzeSettings(parsed.data, harnessId, rel(file), (rule, detail) => push(rule, label, rel(file), detail));
+      if (harnessId === 'castor') analyzeCastor(parsed.data, (rule, detail) => push(rule, label, rel(file), detail));
     } catch { /* unreadable/binary — skip */ }
   };
 
@@ -811,4 +828,4 @@ function mkHistory(detail, severity) {
   };
 }
 
-module.exports = { scanAll, extractServers, scanHistory };
+module.exports = { scanAll, extractServers, scanHistory, analyzeCastor };

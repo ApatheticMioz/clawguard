@@ -2,6 +2,13 @@
 
 All notable changes to this project. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.13.0] - 2026-12-13
+
+- Castor (Rust MCP microkernel) is a scanned harness: `~/.castor/config.json`
+  is read for an off-machine `base_url` (CG016), and `launch_command` /
+  `stop_command` are checked for curl-piped shells (CG008) and dangerous
+  flags (CG014). 14 harnesses now.
+
 ## [0.12.0] - 2026-12-13
 
 - The fund page became a till: "buy the work" checkout with BTC and ETH/USDT

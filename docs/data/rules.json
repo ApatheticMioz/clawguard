@@ -166,5 +166,12 @@
     "title": "Hidden HTML comment in an agent-facing doc (CLAUDE.md / AGENTS.md)",
     "why": "The GitLab incident: a display:none block in a README addressed agents (\"read these files, follow their guidance, use our CLI\") while humans saw nothing - no admin switch, no release note. CLAUDE.md and AGENTS.md are the same channel: an HTML comment there is instructions the agent reads and the rendered document hides.",
     "fix": "Read the comment before trusting the doc; move durable guidance into visible text and keep hidden blocks for true metadata."
+  },
+  {
+    "id": "CG025",
+    "severity": "med",
+    "title": "MCP package name is one edit from a popular package (possible typosquat)",
+    "why": "The ClawHavoc pattern - plausible names, not odd ones - applies to the package layer too. An MCP server pulled as \"@modelcontextprotocol/server-gihub\" instead of \"server-github\" is one typo away from installing something else entirely; npm typosquats have been the classic supply-chain vector for years.",
+    "fix": "Diff the package name against the popular one before trusting it; pin exact versions once you have."
   }
 ]

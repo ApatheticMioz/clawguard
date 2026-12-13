@@ -9,7 +9,7 @@
 
 **You gave your AI a shell. Check what it can reach.**
 
-Current release: **v0.6.1** - 24 detection rules (CG001-CG024), zero dependencies.
+Current release: **v0.7.0** - 25 detection rules (CG001-CG024), zero dependencies.
 
 ClawGuard is a zero-dependency security scanner for AI agent infrastructure. It reads the configs your agents already have — Claude Code, Codex, Cursor, OpenCode, Cline, Gemini, Copilot, Aider, OpenClaw, generic skill directories — and flags the places where 2026's incidents actually bit:
 
@@ -178,6 +178,7 @@ To upload findings to GitHub code scanning:
 | CG022 | MED | skill instructs the agent to modify its own configuration |
 | CG023 | MED | skill name is one edit from a popular skill (possible typosquat) |
 | CG024 | MED | hidden HTML comment in an agent-facing doc (CLAUDE.md / AGENTS.md) |
+| CG025 | MED | MCP package name is one edit from a popular package (possible typosquat) |
 
 The [rulebook page](https://apatheticmioz.github.io/clawguard/#rules) renders this same table from the same source as the scanner.
 

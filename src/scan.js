@@ -177,6 +177,19 @@ function analyzeMcpServer(name, def, harnessId, location, push) {
     }
   }
 
+  for (const a of args) {
+    if (a.startsWith('-')) continue;
+    const pkg = normalizePkg(a);
+    if (pkg.length < 6) continue;
+    for (const pop of POPULAR_MCP_PACKAGES) {
+      if (pkg === pop) continue;
+      if (editDistance(pkg, pop) === 1) {
+        push('CG025', `package "${a}" is one edit from popular package "${pop}" - possible typosquat`);
+        break;
+      }
+    }
+  }
+
   if (GIT_HOST_RE.test(joined) && !COMMIT_RE.test(joined)) {
     push('CG013', `git-sourced dependency without a commit pin: "${snippet(joined, 90)}"`);
   }
@@ -320,6 +333,25 @@ const POPULAR_SKILLS = [
 
 function normalizeSkillName(s) {
   return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+// CG025: popular MCP package names, normalized. A definition whose package
+// lands one edit from one of these is a possible typosquat - same pattern as
+// ClawHavoc's plausible names, one layer down.
+const POPULAR_MCP_PACKAGES = [
+  '@modelcontextprotocol/server-filesystem', '@modelcontextprotocol/server-github',
+  '@modelcontextprotocol/server-memory', '@modelcontextprotocol/server-puppeteer',
+  '@modelcontextprotocol/server-slack', '@modelcontextprotocol/server-everything',
+  '@modelcontextprotocol/server-fetch', '@modelcontextprotocol/server-time',
+  '@modelcontextprotocol/server-sequential-thinking', '@playwright/mcp',
+  '@upstash/context7-mcp', '@apify/actors-mcp-server',
+].map((s) => s.toLowerCase());
+
+function normalizePkg(s) {
+  let name = String(s || '').trim();
+  const at = name.lastIndexOf('@');
+  if (at > 0) name = name.slice(0, at); // strip version spec, keep scope
+  return name.toLowerCase();
 }
 
 function editDistance(a, b) {

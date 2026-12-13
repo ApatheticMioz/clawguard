@@ -1,6 +1,6 @@
 {
   "name": "clawguard",
-  "description": "Zero-dependency security scanner for AI agent infrastructure: audits harness configs, MCP server definitions, and SKILL.md skills. 24 rules mapped to 2026 incidents, CI drift gating, SARIF output.",
+  "description": "Zero-dependency security scanner for AI agent infrastructure: audits harness configs, MCP server definitions, and SKILL.md skills. 25 rules mapped to 2026 incidents, CI drift gating, SARIF output.",
   "version": "0.5.0",
   "author": {
     "name": "ApatheticMioz"

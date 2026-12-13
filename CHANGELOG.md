@@ -2,6 +2,14 @@
 
 All notable changes to this project. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.7.0] - 2026-12-13
+
+- CG025: MCP package names one edit from a popular package (e.g.
+  `@modelcontextprotocol/server-gihub` for `server-github`) are flagged as
+  possible typosquats - the ClawHavoc plausible-name pattern, one layer down.
+- 25 rules total (CG001-CG025). Test suite verifies 23 via fixtures;
+  CG020/CG021 have dedicated history/probe tests.
+
 ## [0.6.1] - 2026-12-13
 
 - Project-level `.env` files are now content-scanned, not just presence-flagged:

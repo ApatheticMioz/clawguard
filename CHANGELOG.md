@@ -2,6 +2,13 @@
 
 All notable changes to this project. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.12.0] - 2026-12-13
+
+- The fund page became a till: "buy the work" checkout with BTC and ETH/USDT
+  QR codes, a three-step purchase flow, and a one-click audit-order issue
+  template (repo URL + payment rail + notes).
+- README gains a Buy-an-audit section; llms.txt carries the purchase path.
+
 ## [0.11.0] - 2026-12-13
 
 - CG012 now reads its subjects: `.ssh` directories report the number of

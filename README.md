@@ -9,7 +9,7 @@
 
 **You gave your AI a shell. Check what it can reach.**
 
-Current release: **v0.11.0** - 26 detection rules (CG001-CG026), zero dependencies.
+Current release: **v0.12.0** - 26 detection rules (CG001-CG026), zero dependencies.
 
 ClawGuard is a zero-dependency security scanner for AI agent infrastructure. It reads the configs your agents already have — Claude Code, Codex, Cursor, OpenCode, Cline, Gemini, Copilot, Aider, OpenClaw, generic skill directories — and flags the places where 2026's incidents actually bit:
 
@@ -119,10 +119,18 @@ An npm publish of the package itself still waits on an npm account (see Roadmap)
 
 This server is listed on [Glama](https://glama.ai/mcp/servers/apatheticmioz/clawguard): quality score, tool browsing, and online testing with MCP Inspector.
 
+## Buy an audit
+
+Fixed price, no account, no platform cut: **49 USDT or ETH equivalent, or BTC at the day's rate**. You get a manual read of your agent stack on top of a scanner run, a report within 24h, and a post-fix re-run whose delta is the product.
+
+1. Scan or copy an address: [BTC](https://apatheticmioz.github.io/clawguard/#fund) `bc1qqwqj0yakv9wh8z574rlh4fjk9t6haphvnpv2nm` · ETH/USDT `0xa9ad9230be1a38b0556f720ce171e88f16211475`
+2. Open the [audit-order issue](https://github.com/ApatheticMioz/clawguard/issues/new?template=audit-order.yml) with your repo URL.
+3. The report lands in that thread within a day.
+
 ### GitHub Action
 
 ```yaml
-- uses: ApatheticMioz/clawguard@v0.6.1   # or @v0 for the moving v0 tag
+- uses: ApatheticMioz/clawguard@v0.11.0   # or @v0 for the moving v0 tag
   with:
     path: '.'          # directory to scan (default: workspace)
     strict: 'false'    # 'true' fails on ANY finding, not just HIGH

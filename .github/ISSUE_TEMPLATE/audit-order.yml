@@ -1,0 +1,38 @@
+name: Audit order
+description: Order the paid audit (49 USDT / ETH equivalent or BTC at the day's rate)
+title: "[Audit] "
+labels: ["audit"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Fixed price: 49 USDT or ETH equivalent, or BTC at the day's rate.
+        Pay to the addresses on https://apatheticmioz.github.io/clawguard/#fund
+        (QR codes on the page), then fill this in. Report lands in this thread
+        within 24h; a post-fix re-run showing the delta is included.
+  - type: input
+    id: repo
+    attributes:
+      label: Repository or workspace URL
+      description: Public repo URL, or the workspace tree you want audited (redact secrets).
+      placeholder: https://github.com/owner/repo
+    validations:
+      required: true
+  - type: dropdown
+    id: payment
+    attributes:
+      label: Payment rail
+      options:
+        - USDT (ERC-20)
+        - ETH
+        - BTC
+        - not paying yet / sponsor intent
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything the audit should prioritize
+      description: Harnesses in use, known worries, team constraints. Optional.
+    validations:
+      required: false

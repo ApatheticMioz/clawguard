@@ -13,6 +13,7 @@
 - Docker: `docker run --rm -v "$PWD:/w" -w /w ghcr.io/apatheticmioz/clawguard:latest`
 - GitHub Action: `uses: ApatheticMioz/clawguard@v0.8.1`
 - MCP server: register `bin/clawguard-mcp.js` (stdio) in any MCP client
+- Buy an audit (49 USDT / ETH equivalent or BTC): https://apatheticmioz.github.io/clawguard/#fund - order via the audit-order issue template
 - Official MCP registry: io.github.ApatheticMioz/clawguard
 
 ## Docs

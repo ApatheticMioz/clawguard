@@ -486,6 +486,11 @@ function scanAll(options) {
       const full = path.join(p, rel);
       if (exists(full)) push('CG012', 'project', full, 'plaintext credentials directory present');
     }
+    // content scan: a committed .env is where repo secrets actually live
+    const envFile = path.join(p, '.env');
+    if (exists(envFile)) {
+      analyzeEnvFile(fs.readFileSync(envFile, 'utf8'), 'project', rel(envFile), (rule, detail) => push(rule, 'Project', rel(envFile), detail));
+    }
   }
 
   const harnessLabel = Object.fromEntries(HARNESSES.map((h) => [h.id, h.label]));

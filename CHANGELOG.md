@@ -2,6 +2,12 @@
 
 All notable changes to this project. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.6.1] - 2026-12-13
+
+- Project-level `.env` files are now content-scanned, not just presence-flagged:
+  a committed `.env` with secret-looking keys/values raises CG001 like any
+  other config surface (fixture-verified).
+
 ## [0.6.0] - 2026-12-12
 
 - CG024: hidden HTML comments in agent-facing docs (CLAUDE.md / AGENTS.md /

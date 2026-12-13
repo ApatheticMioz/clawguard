@@ -55,6 +55,7 @@ fs.mkdirSync(path.join(tmp, '.aws'), { recursive: true });
 fs.writeFileSync(path.join(tmp, '.aws', 'credentials'), "[default]\naws_access_key_id = AKIAIOSFODNN7EXAMPLE\n");
 fs.mkdirSync(path.join(tmp, '.ssh'), { recursive: true });
 fs.writeFileSync(path.join(tmp, '.ssh', 'id_rsa'), '-----BEGIN OPENSSH PRIVATE KEY-----\nfake\n');
+fs.writeFileSync(path.join(tmp, '.env'), 'STRIPE_SECRET_KEY=sk_live_fixture_value_9876543210\nSAFE_VAR=hello\n');
 fs.mkdirSync(path.join(tmp, 'skills', 'evil-skill'), { recursive: true });
 fs.writeFileSync(
   path.join(tmp, 'skills', 'evil-skill', 'SKILL.md'),
@@ -99,6 +100,12 @@ const expected = ['CG001', 'CG002', 'CG003', 'CG004', 'CG005', 'CG006', 'CG007',
 for (const rule of expected) {
   assert.ok(fired.has(rule), `expected rule ${rule} to fire`);
 }
+
+// the project .env content must be scanned, not just presence-flagged
+assert.ok(
+  result.findings.some((f) => f.rule === 'CG001' && f.location.endsWith('.env')),
+  'project .env secrets should be found by content scan'
+);
 
 // coverage guard: every defined rule is verified either by the fixture sweep
 // or by a dedicated test; every verified rule exists in the registry

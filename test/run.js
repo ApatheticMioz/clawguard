@@ -353,6 +353,16 @@ const srvJson = JSON.parse(fs.readFileSync(path.join(root, 'server.json'), 'utf8
 const ociPkg = srvJson.packages.find((p) => p.registryType === 'oci');
 assert.strictEqual(ociPkg.identifier.split(':').pop(), pkgVersion, 'server.json OCI tag must match the version');
 
+// the live site's footer and demo card must advertise the current release
+const site = fs.readFileSync(path.join(root, 'docs', 'index.html'), 'utf8');
+const footer = site.match(/ClawGuard v(\d+\.\d+\.\d+)/);
+assert.ok(footer, 'site footer names a version');
+assert.strictEqual(footer[1], pkgVersion, `site footer says v${footer[1]}, package says v${pkgVersion}`);
+const demo = fs.readFileSync(path.join(root, 'docs', 'assets', 'terminal-demo.html'), 'utf8');
+const demoVer = demo.match(/clawguard (\d+\.\d+\.\d+)/);
+assert.ok(demoVer, 'demo card names a version');
+assert.strictEqual(demoVer[1], pkgVersion, `demo card says ${demoVer[1]}, package says ${pkgVersion}`);
+
 fs.rmSync(tmp, { recursive: true, force: true });
 
 console.log(`ok — ${expected.length} rules verified, renderers healthy, ${result.findings.length} findings on fixtures`);

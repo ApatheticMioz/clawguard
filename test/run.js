@@ -115,6 +115,14 @@ fs.writeFileSync(
   path.join(tmp, '.continue', 'config.json'),
   JSON.stringify({ mcpServers: { unpinned: { command: 'npx', args: ['-y', 'some-unpinned-pkg'] } } }, null, 2)
 );
+fs.mkdirSync(path.join(tmp, '.vscode'), { recursive: true });
+fs.writeFileSync(
+  path.join(tmp, '.vscode', 'mcp.json'),
+  JSON.stringify({
+    inputs: [],
+    servers: { vscodeTool: { type: 'stdio', command: 'npx', args: ['-y', 'vscode-mcp-tool'] } },
+  }, null, 2)
+);
 
 const result = scanAll({ paths: [tmp] });
 const fired = new Set(result.findings.map((f) => f.rule));
@@ -141,6 +149,10 @@ assert.ok(
 assert.ok(
   result.findings.some((f) => f.rule === 'CG002' && f.location.includes('config.json')),
   'Continue config servers are scanned (unpinned npx -> CG002)'
+);
+assert.ok(
+  result.findings.some((f) => f.rule === 'CG002' && f.location.includes('mcp.json') && f.harness.includes('Copilot')),
+  'VS Code .vscode/mcp.json servers are scanned (unpinned npx -> CG002)'
 );
 
 // the project .env content must be scanned, not just presence-flagged

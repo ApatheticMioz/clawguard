@@ -2,6 +2,11 @@
 
 All notable changes to this project. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.14.2] - 2026-12-13
+
+- VS Code's project-level `.vscode/mcp.json` is now scanned (servers surface
+  under the Copilot harness label); fixture-proven.
+
 ## [0.14.1] - 2026-12-13
 
 - Deduplicated the harness registry: windsurf/continue/zed were listed twice

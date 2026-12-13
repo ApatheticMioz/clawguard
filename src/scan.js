@@ -27,6 +27,7 @@ const PROJECT_MAP = [
   { re: /\.mcp\.json$/, id: 'claude' },
   { re: /\.claude[\\/]settings(\.local)?\.json$/, id: 'claude' },
   { re: /\.cursor[\\/]mcp\.json$/, id: 'cursor' },
+  { re: /\.vscode[\\/]mcp\.json$/, id: 'copilot' },
   { re: /opencode\.jsonc?$/, id: 'opencode' },
   { re: /\.codex[\\/]config\.toml$/, id: 'codex' },
   { re: /\.continue[\\/]config\.json$/, id: 'continue' },

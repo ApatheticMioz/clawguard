@@ -154,6 +154,7 @@ function projectConfigs(baseDir) {
     path.join(baseDir, '.claude', 'settings.json'),
     path.join(baseDir, '.claude', 'settings.local.json'),
     path.join(baseDir, '.cursor', 'mcp.json'),
+    path.join(baseDir, '.vscode', 'mcp.json'),
     path.join(baseDir, 'opencode.json'),
     path.join(baseDir, 'opencode.jsonc'),
     path.join(baseDir, '.codex', 'config.toml'),

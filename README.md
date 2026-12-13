@@ -134,6 +134,8 @@ Fixed price, no account, no platform cut: **49 USDT or ETH equivalent, or BTC at
 2. Open the [audit-order issue](https://github.com/ApatheticMioz/clawguard/issues/new?template=audit-order.yml) with your repo URL.
 3. The report lands in that thread within a day.
 
+See [a real sample audit](docs/sample-audit.md) before you buy — verbatim output, no marketing trim.
+
 ### GitHub Action
 
 ```yaml

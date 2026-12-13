@@ -42,7 +42,9 @@
   .tagline em { color: var(--accent2); font-style: normal; }
   .sub { color: var(--dim); margin-top: 8px; max-width: 640px; }
 
-  .install { margin: 28px 0 8px; background: var(--bg2); border: 1px solid var(--line); border-radius: 8px; padding: 14px 18px; font-family: var(--mono); font-size: 15px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .install { margin: 28px 0 8px; background: var(--bg2); border: 1px solid var(--line); border-radius: 8px; padding: 14px 18px; font-family: var(--mono); font-size: 15px; display: flex; flex-direction: column; gap: 10px; }
+.cmd { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.cmd > span { min-width: 0; overflow-x: auto; scrollbar-width: thin; }
   .install .prompt { color: var(--ok); user-select: none; }
   .install button { background: none; border: 1px solid var(--line); color: var(--dim); border-radius: 6px; padding: 4px 10px; cursor: pointer; font-family: var(--mono); }
   .install button:hover { color: var(--fg); border-color: var(--dim); }
@@ -123,16 +125,16 @@
 <header>
   <div class="logo">🦞 <span class="claw">claw</span>guard</div>
   <p class="tagline">You gave your AI a shell.<br><em>Check what it can reach.</em></p>
-  <p class="sub">A zero-dependency security scanner for AI agent harnesses, MCP servers, and skills. It reads the configs your agents already have and tells you where the attack surface actually is — plaintext keys, unpinned packages, skills that pipe curl into bash, permissions that say "*".</p>
+  <p class="sub">A zero-dependency security scanner for AI agent harnesses, MCP servers, and skills. It reads the configs your agents already have and tells you where the attack surface actually is — plaintext keys, unpinned packages, skills that pipe curl into bash, wildcard permission grants.</p>
   <div class="install">
-    <span><span class="prompt">$</span> npm i -g github:ApatheticMioz/clawguard &amp;&amp; clawguard</span>
-    <button onclick="navigator.clipboard.writeText('npm i -g github:ApatheticMioz/clawguard && clawguard')">copy</button>
-    <span><span class="prompt">$</span> brew tap ApatheticMioz/clawguard &amp;&amp; brew install clawguard</span>
-    <button onclick="navigator.clipboard.writeText('brew tap ApatheticMioz/clawguard && brew install clawguard')">copy</button>
-    <span><span class="prompt">$</span> scoop bucket add clawguard ApatheticMioz/scoop-clawguard &amp;&amp; scoop install clawguard</span>
-    <button onclick="navigator.clipboard.writeText('scoop bucket add clawguard https://github.com/ApatheticMioz/scoop-clawguard && scoop install clawguard')">copy</button>
-    <span><span class="prompt">$</span> nix run github:ApatheticMioz/clawguard</span>
-    <button onclick="navigator.clipboard.writeText('nix run github:ApatheticMioz/clawguard')">copy</button>
+    <div class="cmd"><span><span class="prompt">$</span> npm i -g github:ApatheticMioz/clawguard &amp;&amp; clawguard</span>
+    <button onclick="navigator.clipboard.writeText('npm i -g github:ApatheticMioz/clawguard && clawguard')">copy</button></div>
+    <div class="cmd"><span><span class="prompt">$</span> brew tap ApatheticMioz/clawguard &amp;&amp; brew install clawguard</span>
+    <button onclick="navigator.clipboard.writeText('brew tap ApatheticMioz/clawguard && brew install clawguard')">copy</button></div>
+    <div class="cmd"><span><span class="prompt">$</span> scoop bucket add clawguard ApatheticMioz/scoop-clawguard &amp;&amp; scoop install clawguard</span>
+    <button onclick="navigator.clipboard.writeText('scoop bucket add clawguard https://github.com/ApatheticMioz/scoop-clawguard && scoop install clawguard')">copy</button></div>
+    <div class="cmd"><span><span class="prompt">$</span> nix run github:ApatheticMioz/clawguard</span>
+    <button onclick="navigator.clipboard.writeText('nix run github:ApatheticMioz/clawguard')">copy</button></div>
   </div>
   <div class="stats">
     <span><b>26</b> detection rules</span>

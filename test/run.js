@@ -374,6 +374,46 @@ const demoVer = demo.match(/clawguard (\d+\.\d+\.\d+)/);
 assert.ok(demoVer, 'demo card names a version');
 assert.strictEqual(demoVer[1], pkgVersion, `demo card says ${demoVer[1]}, package says ${pkgVersion}`);
 
+// --no-home contract: EVERY home-level read must be skipped. Regression: the two
+// OpenClaw env files were read outside the guard (freemcp-registry #87 review).
+{
+  const fakeHome = path.join(tmp, 'fakehome');
+  fs.mkdirSync(path.join(fakeHome, '.openclaw'), { recursive: true });
+  fs.writeFileSync(path.join(fakeHome, '.openclaw', '.env'), 'OPENAI_API_KEY=sk-proj-fixtureHomeSecret1234567890\n');
+  const cleanProj = path.join(tmp, 'cleanproj');
+  fs.mkdirSync(cleanProj, { recursive: true });
+  const env = { ...process.env, HOME: fakeHome, USERPROFILE: fakeHome };
+  const runCli = (args) => JSON.parse(
+    spawnSync(process.execPath, [binPath, ...args], { cwd: cleanProj, encoding: 'utf8', env }).stdout
+  );
+  const withHome = runCli(['--json', '--no-color']);
+  assert.ok(
+    withHome.findings.some((f) => f.rule === 'CG001' && /openclaw/i.test(f.location || '')),
+    'home-level OpenClaw .env is scanned by default'
+  );
+  const projOnly = runCli(['--json', '--no-color', '--no-home']);
+  assert.ok(
+    !projOnly.findings.some((f) => f.rule === 'CG001' || /openclaw/i.test(f.harness || '')),
+    '--no-home skips the home-level OpenClaw env files and credentials dir'
+  );
+  assert.ok(projOnly.meta.harnesses.every((h) => h.id === 'project'), '--no-home records only the project scope');
+
+  // MCP scan tool has the same switch (noHome) and keeps its default scope of home + project
+  const mcpCall = (args) => {
+    const req = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'scan', arguments: args } }) + '\n';
+    return spawnSync(process.execPath, [path.join(__dirname, '..', 'bin', 'clawguard-mcp.js')], { cwd: cleanProj, encoding: 'utf8', env, input: req }).stdout;
+  };
+  const mcpDefault = mcpCall({});
+  assert.ok(/CG001/.test(mcpDefault) && /openclaw/i.test(mcpDefault), 'MCP scan default reads home-level env files');
+  const mcpNoHome = mcpCall({ noHome: true });
+  assert.ok(!/CG001/.test(mcpNoHome), 'MCP scan with noHome:true skips home-level env files');
+  const mcpSchema = spawnSync(process.execPath, [path.join(__dirname, '..', 'bin', 'clawguard-mcp.js')], {
+    encoding: 'utf8',
+    input: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }) + '\n',
+  }).stdout;
+  assert.ok(/"noHome"/.test(mcpSchema), 'MCP scan inputSchema advertises noHome');
+}
+
 fs.rmSync(tmp, { recursive: true, force: true });
 
 console.log(`ok — ${expected.length} rules verified, renderers healthy, ${result.findings.length} findings on fixtures`);

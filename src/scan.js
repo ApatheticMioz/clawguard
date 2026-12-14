@@ -695,13 +695,15 @@ function scanAll(options) {
     }
   }
 
-  // plaintext credential stores
-  if (!noHome && dirExists(path.join(home, '.openclaw', 'credentials'))) {
-    push('CG012', 'OpenClaw', rel(path.join(home, '.openclaw', 'credentials')), 'plaintext credentials directory present');
-  }
-  for (const envPath of [path.join(home, '.openclaw', '.env'), path.join(home, '.clawdbot', '.env')]) {
-    if (exists(envPath)) {
-      analyzeEnvFile(fs.readFileSync(envPath, 'utf8'), 'openclaw', rel(envPath), (rule, detail) => push(rule, 'OpenClaw', rel(envPath), detail));
+  // home-level plaintext credential stores (all skipped under --no-home)
+  if (!noHome) {
+    if (dirExists(path.join(home, '.openclaw', 'credentials'))) {
+      push('CG012', 'OpenClaw', rel(path.join(home, '.openclaw', 'credentials')), 'plaintext credentials directory present');
+    }
+    for (const envPath of [path.join(home, '.openclaw', '.env'), path.join(home, '.clawdbot', '.env')]) {
+      if (exists(envPath)) {
+        analyzeEnvFile(fs.readFileSync(envPath, 'utf8'), 'openclaw', rel(envPath), (rule, detail) => push(rule, 'OpenClaw', rel(envPath), detail));
+      }
     }
   }
 

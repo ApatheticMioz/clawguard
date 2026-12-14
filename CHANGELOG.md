@@ -2,6 +2,17 @@
 
 All notable changes to this project. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.15.3] - 2026-12-14
+
+- `--no-home` is now truly project-only: it also skips the two home-level env
+  files (`~/.openclaw/.env`, `~/.clawdbot/.env`), which were previously read
+  outside the guard. (Found in freemcp-registry #87 review.)
+- The MCP `scan` tool gains an optional `noHome: true` flag with the same
+  project-only scope; without it the default stays home + given path. The tool
+  description now states the scope and that it never executes what it inspects.
+- Regression tests cover both scopes: default reads the home env file, and
+  `--no-home` / `noHome: true` drop it and every non-project harness.
+
 ## [0.15.2] - 2026-12-14
 
 - `cordis.patch.yml`: the dsh bundle name is now a quoted scalar. An unquoted

@@ -35,13 +35,17 @@ function handle(msg) {
           {
             name: 'scan',
             description:
-              'Audit AI agent infrastructure on disk: harness configs (Claude Code, Codex, Cursor, OpenCode, Cline, Gemini, Copilot, Aider, OpenClaw, Windsurf, Continue, Zed), MCP server definitions, and SKILL.md skills. 26 rules mapped to 2026 incidents. Returns findings grouped by severity with fixes.',
+              'Audit AI agent infrastructure on disk: harness configs (Claude Code, Codex, Cursor, OpenCode, Cline, Gemini, Copilot, Aider, OpenClaw, Windsurf, Continue, Zed), MCP server definitions, and SKILL.md skills. 26 rules mapped to 2026 incidents. Returns findings grouped by severity with fixes. By default reads agent config, skill and env files under the home directory plus the given project path; set noHome to true to read the project path only. Reads files only: never executes the servers, skills or hooks it inspects. No network calls, no telemetry.',
             inputSchema: {
               type: 'object',
               properties: {
                 path: {
                   type: 'string',
-                  description: 'Project directory to scan in addition to home defaults (default: cwd)',
+                  description: 'Project directory to scan (default: cwd). Combined with home-level defaults unless noHome is true.',
+                },
+                noHome: {
+                  type: 'boolean',
+                  description: 'Restrict the scan to the given path only: skip every home-level config, skill, instruction doc and env file (same as the CLI --no-home flag).',
                 },
               },
             },
@@ -54,7 +58,7 @@ function handle(msg) {
       const args = (params && params.arguments) || {};
       try {
         const paths = args.path ? [args.path] : [process.cwd()];
-        const result = scanAll({ paths });
+        const result = scanAll({ paths, noHome: args.noHome === true });
         const lines = [];
         lines.push(
           `clawguard v${result.meta.version}: ${result.meta.harnesses.length} harness(es), ${result.meta.configsScanned} config(s), ${result.meta.serversFound} MCP server(s), ${result.meta.skillsFound} skill file(s)`

@@ -21,7 +21,7 @@ Options:
   --base <ref>    With --history: only commits since <ref> (PR mode)
   --probe         Spawn stdio MCP servers, hash tool definitions (CG021)
   --ignore <file> Suppressions file (default: ./.clawguardignore if present)
-  --no-home       Skip home-level harness configs (CI determinism)
+  --no-home       Project-only scan: skip all home-level configs, skills, instruction docs and env files (CI determinism)
   --strict        Exit 1 on ANY finding (default: exit 1 on HIGH only)
   --fail-on <lvl> Exit 1 at or above <lvl> (high|med|info|none)
   --no-color      Disable ANSI colors

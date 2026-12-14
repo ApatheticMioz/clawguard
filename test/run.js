@@ -353,6 +353,17 @@ const srvJson = JSON.parse(fs.readFileSync(path.join(root, 'server.json'), 'utf8
 const ociPkg = srvJson.packages.find((p) => p.registryType === 'oci');
 assert.strictEqual(ociPkg.identifier.split(':').pop(), pkgVersion, 'server.json OCI tag must match the version');
 
+// YAML safety: an unquoted scalar may not begin with @ (reserved). The dsh
+// catalog caught exactly this - keep it from shipping broken again.
+const cordis = fs.readFileSync(path.join(root, 'cordis.patch.yml'), 'utf8');
+for (const line of cordis.split('\n')) {
+  const m = line.match(/^\s*[A-Za-z_-]+:\s+(\S.*?)\s*$/);
+  if (m && m[1].startsWith('@') && !/^['"]/.test(m[1])) {
+    throw new Error(`cordis.patch.yml: unquoted scalar starting with @ (${line.trim()}) is invalid YAML`);
+  }
+}
+assert.match(cordis, /name:\s*'@apatheticmioz\/clawguard'/, 'cordis.patch.yml names the package as a quoted scalar');
+
 // the live site's footer and demo card must advertise the current release
 const site = fs.readFileSync(path.join(root, 'docs', 'index.html'), 'utf8');
 const footer = site.match(/ClawGuard v(\d+\.\d+\.\d+)/);

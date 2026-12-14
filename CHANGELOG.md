@@ -2,6 +2,13 @@
 
 All notable changes to this project. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.15.2] - 2026-12-14
+
+- `cordis.patch.yml`: the dsh bundle name is now a quoted scalar. An unquoted
+  `@` reserve character is invalid YAML, so deepseek-harness could not mount the
+  plugin (caught by the awesome-dsh-plugin catalog review). The test suite now
+  rejects unquoted `@` scalars in that file.
+
 ## [0.15.1] - 2026-12-13
 
 - Container is now dual-purpose: `docker run -i <image>` is a valid MCP stdio

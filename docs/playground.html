@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClawGuard playground — scan a config or skill, in your browser</title>
+<style>
+  :root { color-scheme: dark; }
+  body { font-family: system-ui, -apple-system, Segoe UI, sans-serif; background: #0d1117; color: #e6edf3; margin: 0; padding: 2rem 1rem; }
+  main { max-width: 860px; margin: 0 auto; }
+  h1 { font-size: 1.6rem; margin: 0 0 .5rem; }
+  .sub { color: #9aa7b4; line-height: 1.5; }
+  .sub code { background: #161d27; padding: .1em .4em; border-radius: 4px; }
+  .row { display: flex; gap: .6rem; flex-wrap: wrap; margin: 1rem 0; }
+  select, button { background: #1c2531; color: #e6edf3; border: 1px solid #334155; border-radius: 6px; padding: .55rem .9rem; font-size: 1rem; cursor: pointer; }
+  button.primary { background: #2563eb; border-color: #2563eb; }
+  textarea { width: 100%; box-sizing: border-box; min-height: 300px; background: #0a0e14; color: #e6edf3; border: 1px solid #334155; border-radius: 8px; padding: 1rem; font: 13px/1.5 ui-monospace, Consolas, monospace; }
+  .finding { border-left: 4px solid #64748b; background: #111a24; padding: .7rem 1rem; margin: .6rem 0; border-radius: 0 6px 6px 0; }
+  .finding.high { border-color: #dc2626; }
+  .finding.med { border-color: #d97706; }
+  .finding.info { border-color: #3b82f6; }
+  .finding span { color: #9aa7b4; }
+  .clean { color: #4ade80; }
+  footer { margin-top: 2.5rem; color: #9aa7b4; font-size: .9rem; line-height: 1.6; }
+  a { color: #60a5fa; }
+</style>
+</head>
+<body>
+<main>
+  <h1>ClawGuard playground 🦞</h1>
+  <p class="sub">Paste an MCP/agent config (JSON) or a <code>SKILL.md</code> and see what the scanner would flag.
+  <strong>Everything runs in your browser.</strong> Nothing is uploaded, logged, or sent anywhere —
+  there is no network call in this page. The full CLI checks all 26 rules; this playground is an
+  honest subset, labelled as such, so you can try it before installing anything.</p>
+  <div class="row">
+    <select id="mode" aria-label="Input type">
+      <option value="config">MCP / agent config (JSON)</option>
+      <option value="skill">Skill (SKILL.md)</option>
+    </select>
+    <button id="scan" class="primary">Scan</button>
+    <button id="sample">Load planted-bad sample</button>
+  </div>
+  <textarea id="input" spellcheck="false" aria-label="Paste config or skill here"></textarea>
+  <div id="results"></div>
+  <footer>
+    <p>The CLI: <code>npm i -g github:ApatheticMioz/clawguard</code> then <code>clawguard --strict</code> —
+    26 rules, zero dependencies, SARIF/JSON/Markdown output, git-history and live-probe modes.
+    <a href="./index.html">Back to the ClawGuard site</a> · <a href="https://github.com/ApatheticMioz/clawguard">Source</a></p>
+  </footer>
+</main>
+<script src="./playground.js"></script>
+</body>
+</html>

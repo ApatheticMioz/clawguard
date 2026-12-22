@@ -2,6 +2,25 @@
 
 All notable changes to this project. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.16.0] - 2026-12-22
+
+- Seven new harness adapters (22 total), each verified against official
+  docs and fixture-tested: **Antigravity** (`~/.gemini/config/mcp_config.json`,
+  `.agents/mcp_config.json`, skills under `~/.gemini/config/skills` /
+  `.agents/skills`), **Kiro** (`~/.kiro/settings/mcp.json`, `.kiro/steering`
+  instruction docs), **Amp** (`amp.mcpServers` in `~/.config/amp/settings.json`
+  / `.amp/settings.json`), **Crush** (`mcp` key in `crush.json` /
+  `.crush.json`), **Qwen Code** (`~/.qwen/settings.json`, `QWEN.md`),
+  **Roo Code** (VS Code globalStorage `mcp_settings.json`, `.roo/mcp.json`),
+  and **Pi** (`~/.pi/agent/mcp.json`, `.pi/mcp.json`).
+- Extraction fixes the new shapes needed: `serverUrl` (Antigravity remote
+  servers) now counts as a URL, dotted `amp.mcpServers` keys are recognised,
+  and per-server `autoApprove: ["*"]` (Kiro) flags CG005. Plaintext secrets
+  in MCP `headers` (Authorization etc.) now flag CG001 alongside `env`.
+- Browser playground at `docs/playground.html` (`docs/playground.js`):
+  paste a config JSON or `SKILL.md`, findings computed client-side only —
+  16 of 26 rules, no network call, unit-tested in Node.
+
 ## [0.15.3] - 2026-12-14
 
 - `--no-home` is now truly project-only: it also skips the two home-level env

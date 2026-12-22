@@ -145,6 +145,82 @@ const HARNESSES = [
     configs: [],
     skills: [path.join(home, '.agents', 'skills')],
   },
+  {
+    id: 'antigravity',
+    label: 'Google Antigravity',
+    // antigravity.google/docs/cli-mcp + customization-discovery: global
+    // ~/.gemini/config/mcp_config.json; legacy ~/.gemini/antigravity* roots
+    // kept as candidates (harmless when absent).
+    configs: [
+      path.join(home, '.gemini', 'config', 'mcp_config.json'),
+      path.join(home, '.gemini', 'antigravity', 'mcp_config.json'),
+      path.join(home, '.gemini', 'antigravity-cli', 'mcp_config.json'),
+    ],
+    skills: [
+      path.join(home, '.gemini', 'config', 'skills'),
+      path.join(home, '.gemini', 'antigravity-cli', 'skills'),
+      path.join(home, '.gemini', 'skills'),
+    ],
+  },
+  {
+    id: 'kiro',
+    label: 'Kiro (AWS)',
+    // kiro.dev/docs/mcp/configuration: ~/.kiro/settings/mcp.json;
+    // kiro.dev/docs/skills: ~/.kiro/skills/
+    configs: [path.join(home, '.kiro', 'settings', 'mcp.json')],
+    skills: [path.join(home, '.kiro', 'skills')],
+  },
+  {
+    id: 'amp',
+    label: 'Amp (Sourcegraph)',
+    // ampcode.com/docs/customize/mcp: amp.mcpServers in
+    // ~/.config/amp/settings.json (XDG config dir on all platforms).
+    // Skills are bundled via mcp.json inside skill packages, not a
+    // standalone skills root, so config-only.
+    configs: [path.join(xdgConfig, 'amp', 'settings.json')],
+    skills: [],
+  },
+  {
+    id: 'crush',
+    label: 'Crush (Charm)',
+    // crush.charm.land/configuration: crush.json under the XDG config
+    // dir (legacy .crush.json / crushrc accepted).
+    configs: [
+      path.join(xdgConfig, 'crush', 'crush.json'),
+      path.join(xdgConfig, 'crush', '.crush.json'),
+      path.join(home, '.config', 'crush', 'crushrc'),
+    ],
+    skills: [],
+  },
+  {
+    id: 'qwen',
+    label: 'Qwen Code',
+    // QwenLM/qwen-code docs: mcpServers in ~/.qwen/settings.json,
+    // skills in ~/.qwen/skills/
+    configs: [path.join(home, '.qwen', 'settings.json')],
+    skills: [path.join(home, '.qwen', 'skills')],
+  },
+  {
+    id: 'roo',
+    label: 'Roo Code (VS Code)',
+    // docs.roocode.com/features/mcp: global mcp_settings.json in the
+    // VS Code globalStorage for rooveterinaryinc.roo-cline.
+    configs: [
+      path.join(codeUser, 'globalStorage', 'rooveterinaryinc.roo-cline', 'settings', 'mcp_settings.json'),
+    ],
+    skills: [],
+  },
+  {
+    id: 'pi',
+    label: 'Pi (earendil-works)',
+    // docs.pi.dev/latest/configuration: ~/.pi/agent/mcp.json (+ settings.json),
+    // ~/.pi/agent/skills/
+    configs: [
+      path.join(home, '.pi', 'agent', 'mcp.json'),
+      path.join(home, '.pi', 'agent', 'settings.json'),
+    ],
+    skills: [path.join(home, '.pi', 'agent', 'skills')],
+  },
 ];
 
 // Project-level configs, resolved per scanned path in scan.js
@@ -160,6 +236,15 @@ function projectConfigs(baseDir) {
     path.join(baseDir, '.codex', 'config.toml'),
     path.join(baseDir, '.continue', 'config.json'),
     path.join(baseDir, '.zed', 'settings.json'),
+    path.join(baseDir, '.agents', 'mcp_config.json'),
+    path.join(baseDir, '.kiro', 'settings', 'mcp.json'),
+    path.join(baseDir, '.amp', 'settings.json'),
+    path.join(baseDir, 'crush.json'),
+    path.join(baseDir, '.crush.json'),
+    path.join(baseDir, '.qwen', 'settings.json'),
+    path.join(baseDir, '.roo', 'mcp.json'),
+    path.join(baseDir, '.pi', 'mcp.json'),
+    path.join(baseDir, '.pi', 'settings.json'),
   ];
 }
 
@@ -167,6 +252,9 @@ function projectSkillRoots(baseDir) {
   return [
     path.join(baseDir, '.claude', 'skills'),
     path.join(baseDir, '.agents', 'skills'),
+    path.join(baseDir, '.kiro', 'skills'),
+    path.join(baseDir, '.qwen', 'skills'),
+    path.join(baseDir, '.pi', 'skills'),
     path.join(baseDir, 'skills'),
   ];
 }
@@ -183,8 +271,9 @@ function instructionDocs(baseDir) {
     path.join(baseDir, '.cursorrules'),
     path.join(baseDir, '.windsurfrules'),
     path.join(baseDir, '.github', 'copilot-instructions.md'),
+    path.join(baseDir, 'QWEN.md'),
   ];
-  for (const dir of ['.cursor/rules', '.claude/commands']) {
+  for (const dir of ['.cursor/rules', '.claude/commands', '.kiro/steering', '.agents/rules']) {
     let entries = [];
     try { entries = fs.readdirSync(path.join(baseDir, dir), { withFileTypes: true }); } catch { continue; }
     for (const ent of entries) {
@@ -197,6 +286,10 @@ function instructionDocs(baseDir) {
 const HOME_INSTRUCTION_DOCS = [
   path.join(home, '.claude', 'CLAUDE.md'),
   path.join(home, '.codex', 'AGENTS.md'),
+  path.join(home, '.gemini', 'AGENTS.md'),
+  path.join(home, '.gemini', 'GEMINI.md'),
+  path.join(home, '.qwen', 'QWEN.md'),
+  path.join(home, '.pi', 'agent', 'AGENTS.md'),
 ];
 
 module.exports = { HARNESSES, projectConfigs, projectSkillRoots, instructionDocs, HOME_INSTRUCTION_DOCS, home };

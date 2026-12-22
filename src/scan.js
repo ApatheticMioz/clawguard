@@ -32,6 +32,15 @@ const PROJECT_MAP = [
   { re: /\.codex[\\/]config\.toml$/, id: 'codex' },
   { re: /\.continue[\\/]config\.json$/, id: 'continue' },
   { re: /\.zed[\\/]settings\.json$/, id: 'zed' },
+  { re: /\.agents[\\/]mcp_config\.json$/, id: 'antigravity' },
+  { re: /\.kiro[\\/]settings[\\/]mcp\.json$/, id: 'kiro' },
+  { re: /\.amp[\\/]settings\.json$/, id: 'amp' },
+  { re: /(^|[\\/])crush\.json$/, id: 'crush' },
+  { re: /(^|[\\/])\.crush\.json$/, id: 'crush' },
+  { re: /\.qwen[\\/]settings\.json$/, id: 'qwen' },
+  { re: /\.roo[\\/]mcp\.json$/, id: 'roo' },
+  { re: /\.pi[\\/]mcp\.json$/, id: 'pi' },
+  { re: /\.pi[\\/]settings\.json$/, id: 'pi' },
 ];
 
 // ---------- small helpers ----------
@@ -93,9 +102,11 @@ function extractServers(obj) {
     if (Array.isArray(node)) { node.forEach((v, i) => walk(v, keyPath + '[' + i + ']')); return; }
     for (const [k, v] of Object.entries(node)) {
       const childPath = keyPath ? keyPath + '.' + k : k;
-      if (v && typeof v === 'object' && !Array.isArray(v) && /^(mcpservers|servers|mcp|context[_-]?servers)$/i.test(k)) {
+      // dotted keys (Amp's top-level "amp.mcpServers") count too; Antigravity
+      // remote servers use serverUrl instead of url.
+      if (v && typeof v === 'object' && !Array.isArray(v) && /(^|\.)(mcpservers|servers|mcp|context[_-]?servers)$/i.test(k)) {
         for (const [name, def] of Object.entries(v)) {
-          if (def && typeof def === 'object' && (def.command || def.args || def.url || def.type)) {
+          if (def && typeof def === 'object' && (def.command || def.args || def.url || def.serverUrl || def.type)) {
             const where = childPath + '.' + name;
             if (!seen.has(where)) { seen.add(where); out.push({ name, def, where }); }
           }
@@ -225,14 +236,33 @@ function analyzeMcpServer(name, def, harnessId, location, push) {
     push('CG013', `git-sourced dependency without a commit pin: "${snippet(joined, 90)}"`);
   }
 
-  if (def.url && typeof def.url === 'string' && !/localhost|127\.0\.0\.1|\[::1\]/i.test(def.url)) {
-    push('CG016', `remote server URL: ${snippet(def.url, 80)}`);
-    if (/^http:\/\//i.test(def.url)) {
-      push('CG019', `remote server over plaintext HTTP (no TLS): ${snippet(def.url, 80)}`);
+  const url = typeof def.url === 'string' ? def.url : (typeof def.serverUrl === 'string' ? def.serverUrl : '');
+  if (url && !/localhost|127\.0\.0\.1|\[::1\]/i.test(url)) {
+    push('CG016', `remote server URL: ${snippet(url, 80)}`);
+    if (/^http:\/\//i.test(url)) {
+      push('CG019', `remote server over plaintext HTTP (no TLS): ${snippet(url, 80)}`);
     }
   }
 
+  // per-server auto-approval (Kiro: autoApprove: ["*"] approves every tool
+  // without prompting; Roo: alwaysAllow lists tool names)
+  if (Array.isArray(def.autoApprove) && def.autoApprove.includes('*')) {
+    push('CG005', `autoApprove includes "*" — every tool of this server runs without prompting`);
+  }
+
   checkEnvSecrets(def, push);
+  checkHeaderSecrets(def, push);
+}
+
+function checkHeaderSecrets(def, push) {
+  const headers = def.headers && typeof def.headers === 'object' ? def.headers : null;
+  if (!headers) return;
+  for (const [k, v] of Object.entries(headers)) {
+    if (typeof v !== 'string' || !v) continue;
+    if (isPlaintextSecret(k, v) || SECRET_VAL_RE.test(v)) {
+      push('CG001', `header.${k} = ${mask(v)} stored in plaintext`);
+    }
+  }
 }
 
 // Castor's flat config: launch/stop commands are a shell channel and base_url

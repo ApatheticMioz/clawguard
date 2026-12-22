@@ -35,7 +35,7 @@ function handle(msg) {
           {
             name: 'scan',
             description:
-              'Audit AI agent infrastructure on disk: harness configs (Claude Code, Codex, Cursor, OpenCode, Cline, Gemini, Copilot, Aider, OpenClaw, Windsurf, Continue, Zed), MCP server definitions, and SKILL.md skills. 26 rules mapped to 2026 incidents. Returns findings grouped by severity with fixes. By default reads agent config, skill and env files under the home directory plus the given project path; set noHome to true to read the project path only. Reads files only: never executes the servers, skills or hooks it inspects. No network calls, no telemetry.',
+              'Audit AI agent infrastructure on disk: harness configs (Claude Code, Codex, Cursor, OpenCode, Cline, Gemini, Copilot, Aider, OpenClaw, Windsurf, Continue, Zed, Antigravity, Kiro, Amp, Crush, Qwen Code, Roo Code, Pi), MCP server definitions, and SKILL.md skills. 26 rules mapped to 2026 incidents. Returns findings grouped by severity with fixes. By default reads agent config, skill and env files under the home directory plus the given project path; set noHome to true to read the project path only. Reads files only: never executes the servers, skills or hooks it inspects. No network calls, no telemetry.',
             inputSchema: {
               type: 'object',
               properties: {

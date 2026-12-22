@@ -45,7 +45,7 @@ async function main() {
       const bal = await post(rpc, { jsonrpc: '2.0', id: 1, method: 'eth_getBalance', params: [keys.eth, 'latest'] });
       const usdt = await post(rpc, {
         jsonrpc: '2.0', id: 2, method: 'eth_call',
-        params: [{ to: '0xdAC17F958D2ee523a2206206994597C13D831ec7', data: '0x70a0ede7' + keys.eth.slice(2).toLowerCase().padStart(64, '0') }, 'latest'],
+        params: [{ to: '0xdAC17F958D2ee523a2206206994597C13D831ec7', data: '0x70a08231' + keys.eth.slice(2).toLowerCase().padStart(64, '0') }, 'latest'],
       });
       out.eth = { rpc, wei: bal.result, eth: Number(BigInt(bal.result || '0x0')) / 1e18 };
       out.usdt = { raw: usdt.result, units: Number(BigInt(usdt.result || '0x0')) / 1e6 };
